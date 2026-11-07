@@ -24,7 +24,8 @@
         "esbenp.prettier-vscode",
         "eamodio.gitlens",
         "Anthropic.claude-code",
-        "ms-dotnettools.vscode-dotnet-runtime"
+        "ms-dotnettools.vscode-dotnet-runtime",
+        "ms-dotnettools.csdevkit"
       ],
       "settings": {
         "editor.formatOnSave": true,
