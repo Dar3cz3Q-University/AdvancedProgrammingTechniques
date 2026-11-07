@@ -13,7 +13,8 @@
   "runArgs": [
     "--cap-add=NET_ADMIN",
     "--cap-add=NET_RAW",
-    "--network=claude-mcp"
+    "--network=claude-mcp",
+    "--publish=127.0.0.1:5099:5099"
   ],
   "customizations": {
     "jetbrains": {
