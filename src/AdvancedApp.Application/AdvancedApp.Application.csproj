@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdvancedApp.Contracts\AdvancedApp.Contracts.csproj" />
+    <ProjectReference Include="..\AdvancedApp.Domain\AdvancedApp.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
