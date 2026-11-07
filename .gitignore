@@ -58,3 +58,6 @@ nunit-*.xml
 
 # JetBrains
 .idea
+
+# MacOS
+.DS_Store
