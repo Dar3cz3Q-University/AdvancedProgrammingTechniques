@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AdvancedApp.Api (http)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/AdvancedApp.Api/bin/Debug/net10.0/AdvancedApp.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/AdvancedApp.Api",
+      "launchSettingsFilePath": "${workspaceFolder}/src/AdvancedApp.Api/Properties/launchSettings.json",
+      "launchSettingsProfile": "http",
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+https?://\\S+",
+        "uriFormat": "http://localhost:5099/swagger"
+      }
+    }
+  ]
+}
