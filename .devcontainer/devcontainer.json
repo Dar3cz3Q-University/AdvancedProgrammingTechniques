@@ -17,11 +17,32 @@
     "--publish=127.0.0.1:5099:5099"
   ],
   "customizations": {
-    "jetbrains": {
-      "backend": "Rider",
-      "plugins": [
-        "com.anthropic.code.plugin"
-      ]
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "eamodio.gitlens",
+        "Anthropic.claude-code",
+        "ms-dotnettools.vscode-dotnet-runtime"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        },
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "bash",
+            "icon": "terminal-bash"
+          },
+          "zsh": {
+            "path": "zsh"
+          }
+        }
+      }
     }
   },
   "remoteUser": "node",
