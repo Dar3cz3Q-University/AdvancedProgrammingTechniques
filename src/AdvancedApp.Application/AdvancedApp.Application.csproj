@@ -5,4 +5,8 @@
     <ProjectReference Include="..\AdvancedApp.Domain\AdvancedApp.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MediatR" Version="14.3.0" />
+  </ItemGroup>
+
 </Project>
