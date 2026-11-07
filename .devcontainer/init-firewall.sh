@@ -139,6 +139,15 @@ iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 # Then allow only specific outbound traffic to allowed domains
 iptables -A OUTPUT -m set --match-set allowed-domains dst -j ACCEPT
 
+# Allow PostgreSQL published on the Docker host
+DOCKER_HOST_IP=$(getent ahostsv4 host.docker.internal | awk 'NR==1 {print $1}' || true)
+if [ -n "$DOCKER_HOST_IP" ]; then
+    echo "Allowing PostgreSQL on Docker host $DOCKER_HOST_IP"
+    iptables -A OUTPUT -d "$DOCKER_HOST_IP" -p tcp --dport 5432 -j ACCEPT
+else
+    echo "WARN: Failed to resolve host.docker.internal, skipping PostgreSQL rule"
+fi
+
 # Explicitly REJECT all other outbound traffic for immediate feedback
 iptables -A OUTPUT -j REJECT --reject-with icmp-admin-prohibited
 
