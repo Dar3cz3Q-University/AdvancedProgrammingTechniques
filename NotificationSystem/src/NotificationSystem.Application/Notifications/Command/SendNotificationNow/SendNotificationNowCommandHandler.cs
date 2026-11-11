@@ -1,6 +1,7 @@
 using ErrorOr;
 using MediatR;
 using NotificationSystem.Application.Common.Interfaces.Persistence;
+using NotificationSystem.Application.Common.Interfaces.Scheduling;
 using NotificationSystem.Domain.Common.Errors;
 using NotificationSystem.Domain.Notifications;
 using NotificationSystem.Domain.Notifications.ValueObjects;
@@ -11,6 +12,7 @@ namespace NotificationSystem.Application.Notifications.Command.SendNotificationN
 public sealed class SendNotificationNowCommandHandler(
     INotificationRepository notifications,
     IUnitOfWork unitOfWork,
+    INotificationScheduler scheduler,
     TimeProvider timeProvider) : IRequestHandler<SendNotificationNowCommand, ErrorOr<Notification>>
 {
     public async Task<ErrorOr<Notification>> Handle(
@@ -32,6 +34,7 @@ public sealed class SendNotificationNowCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        scheduler.ScheduleDispatch(notification.Id, notification.DeliverAt);
 
         return notification;
     }

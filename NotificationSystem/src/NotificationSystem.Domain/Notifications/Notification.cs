@@ -140,7 +140,6 @@ public sealed class Notification : Entity<NotificationId>
         }
 
         DeliverAt = now.ToUniversalTime();
-        Status = NotificationStatus.Queued;
 
         return Result.Success;
     }

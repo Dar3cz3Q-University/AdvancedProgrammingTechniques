@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\NotificationSystem.Domain\NotificationSystem.Domain.csproj" />
     <ProjectReference Include="..\..\..\Shared\src\Shared.Application\Shared.Application.csproj" />
   </ItemGroup>

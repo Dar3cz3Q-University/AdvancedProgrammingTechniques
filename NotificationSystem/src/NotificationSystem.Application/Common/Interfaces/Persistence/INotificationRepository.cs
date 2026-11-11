@@ -9,5 +9,7 @@ public interface INotificationRepository
 
     Task<Notification?> GetByIdAsync(NotificationId id, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<NotificationId>> ListScheduledDueIdsAsync(DateTimeOffset dueBefore, CancellationToken cancellationToken);
+
     void Add(Notification notification);
 }

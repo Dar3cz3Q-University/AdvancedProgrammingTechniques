@@ -58,5 +58,8 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
             .IsRequired();
 
         builder.Property(notification => notification.SentAt);
+
+        builder.Property<uint>("Version")
+            .IsRowVersion();
     }
 }

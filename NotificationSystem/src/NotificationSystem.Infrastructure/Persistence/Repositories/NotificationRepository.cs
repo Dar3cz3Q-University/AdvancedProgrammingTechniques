@@ -16,5 +16,15 @@ internal sealed class NotificationRepository(AppDbContext context) : INotificati
     public Task<Notification?> GetByIdAsync(NotificationId id, CancellationToken cancellationToken) =>
         context.Notifications.FirstOrDefaultAsync(notification => notification.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<NotificationId>> ListScheduledDueIdsAsync(
+        DateTimeOffset dueBefore,
+        CancellationToken cancellationToken) =>
+        await context.Notifications
+            .Where(notification => notification.Status == NotificationStatus.Scheduled
+                && notification.DeliverAt <= dueBefore)
+            .OrderBy(notification => notification.DeliverAt)
+            .Select(notification => notification.Id)
+            .ToListAsync(cancellationToken);
+
     public void Add(Notification notification) => context.Notifications.Add(notification);
 }
