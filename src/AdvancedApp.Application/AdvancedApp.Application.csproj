@@ -1,11 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\AdvancedApp.Contracts\AdvancedApp.Contracts.csproj" />
     <ProjectReference Include="..\AdvancedApp.Domain\AdvancedApp.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="Mapster" Version="10.0.14" />
     <PackageReference Include="Mapster.DependencyInjection" Version="10.0.14" />
     <PackageReference Include="MediatR" Version="14.3.0" />

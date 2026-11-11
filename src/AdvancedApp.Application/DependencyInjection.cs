@@ -1,3 +1,6 @@
+using AdvancedApp.Application.Common;
+using AdvancedApp.Application.Products.Common;
+using FluentValidation;
 using Mapster;
 using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,12 +13,18 @@ public static class DependencyInjection
     {
         var assembly = typeof(DependencyInjection).Assembly;
 
-        services.AddMediatR(configuration => configuration.RegisterServicesFromAssembly(assembly));
+        services.AddMediatR(configuration =>
+        {
+            configuration.RegisterServicesFromAssembly(assembly);
+            configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
+        services.AddValidatorsFromAssembly(assembly);
 
         var mappingConfig = new TypeAdapterConfig();
         mappingConfig.Scan(assembly);
         services.AddSingleton(mappingConfig);
         services.AddScoped<IMapper, ServiceMapper>();
+        services.AddScoped<ProductNameGuard>();
 
         return services;
     }
