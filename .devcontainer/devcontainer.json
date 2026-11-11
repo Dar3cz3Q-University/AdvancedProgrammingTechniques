@@ -14,7 +14,8 @@
     "--cap-add=NET_ADMIN",
     "--cap-add=NET_RAW",
     "--network=claude-mcp",
-    "--publish=127.0.0.1:5099:5099"
+    "--publish=127.0.0.1:5099:5099",
+    "--publish=127.0.0.1:5100:5100"
   ],
   "customizations": {
     "vscode": {
@@ -23,7 +24,6 @@
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
         "eamodio.gitlens",
-        "Anthropic.claude-code",
         "ms-dotnettools.vscode-dotnet-runtime",
         "ms-dotnettools.csdevkit"
       ],

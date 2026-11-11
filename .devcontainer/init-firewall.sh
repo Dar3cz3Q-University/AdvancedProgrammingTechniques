@@ -100,6 +100,11 @@ done
 
 # Optional domains: JetBrains backend/plugins, .NET, VS Code
 for domain in \
+    "marketplace.visualstudio.com" \
+    "anthropic.gallery.vsassets.io" \
+    "anthropic.gallerycdn.vsassets.io" \
+    "ms-dotnettools.gallery.vsassets.io" \
+    "ms-dotnettools.gallerycdn.vsassets.io" \
     "download.jetbrains.com" \
     "download-cdn.jetbrains.com" \
     "cache-redirector.jetbrains.com" \
