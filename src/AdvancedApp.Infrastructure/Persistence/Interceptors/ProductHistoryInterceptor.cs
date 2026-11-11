@@ -53,25 +53,30 @@ public sealed class ProductHistoryInterceptor : SaveChangesInterceptor
                 ProductChangeType.Created,
                 property.Metadata.Name,
                 oldValue: null,
-                Format(property.CurrentValue),
+                Format(property, property.CurrentValue),
                 changedAt)),
             EntityState.Modified => properties.Where(property => property.IsModified).Select(property => new ProductHistoryEntry(
                 entry.Entity.Id,
                 ProductChangeType.Updated,
                 property.Metadata.Name,
-                Format(property.OriginalValue),
-                Format(property.CurrentValue),
+                Format(property, property.OriginalValue),
+                Format(property, property.CurrentValue),
                 changedAt)),
             EntityState.Deleted => properties.Select(property => new ProductHistoryEntry(
                 entry.Entity.Id,
                 ProductChangeType.Deleted,
                 property.Metadata.Name,
-                Format(property.OriginalValue),
+                Format(property, property.OriginalValue),
                 newValue: null,
                 changedAt)),
             _ => [],
         };
     }
 
-    private static string? Format(object? value) => Convert.ToString(value, CultureInfo.InvariantCulture);
+    private static string? Format(PropertyEntry property, object? value) => value switch
+    {
+        decimal number when property.Metadata.GetScale() is { } scale =>
+            number.ToString($"F{scale}", CultureInfo.InvariantCulture),
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture),
+    };
 }
