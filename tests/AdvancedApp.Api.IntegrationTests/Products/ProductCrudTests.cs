@@ -1,5 +1,6 @@
 using System.Net;
 using AdvancedApp.Api.IntegrationTests.Common;
+using AdvancedApp.Contracts.Products.Response;
 
 namespace AdvancedApp.Api.IntegrationTests.Products;
 
@@ -34,7 +35,7 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
     }
 
     [Fact]
-    public async Task List_ReturnsCreatedProducts()
+    public async Task List_ReturnsSummaryOfCreatedProducts()
     {
         var first = (await Products.CreateAsync(TestData.Product())).Content!;
         var second = (await Products.CreateAsync(TestData.Product())).Content!;
@@ -42,8 +43,8 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
         var response = await Products.ListAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains(first, response.Content!);
-        Assert.Contains(second, response.Content!);
+        Assert.Contains(new ProductListItemResponse(first.Id, first.Name, first.Price), response.Content!);
+        Assert.Contains(new ProductListItemResponse(second.Id, second.Name, second.Price), response.Content!);
     }
 
     [Fact]

@@ -18,12 +18,12 @@ namespace AdvancedApp.Api.Controllers;
 public sealed class ProductsController(ISender sender, IMapper mapper) : ApiController
 {
     [HttpGet]
-    [ProducesResponseType<List<ProductResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<List<ProductListItemResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
     {
         var products = await sender.Send(new ListProductsQuery(), cancellationToken);
 
-        return Ok(mapper.Map<List<ProductResponse>>(products));
+        return Ok(mapper.Map<List<ProductListItemResponse>>(products));
     }
 
     [HttpGet("{id:guid}")]

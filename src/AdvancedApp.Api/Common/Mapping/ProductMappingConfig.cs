@@ -21,6 +21,9 @@ public sealed class ProductMappingConfig : IRegister
             .Map(dest => dest.Id, src => src.Id.Value)
             .Map(dest => dest.Category, src => src.Category.ToString());
 
+        config.NewConfig<Product, ProductListItemResponse>()
+            .Map(dest => dest.Id, src => src.Id.Value);
+
         config.NewConfig<ProductHistoryEntry, ProductHistoryEntryResponse>()
             .Map(dest => dest.Id, src => src.Id.Value)
             .Map(dest => dest.ChangeType, src => src.ChangeType.ToString());

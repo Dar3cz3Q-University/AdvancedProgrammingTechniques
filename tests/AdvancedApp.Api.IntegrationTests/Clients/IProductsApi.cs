@@ -7,7 +7,7 @@ namespace AdvancedApp.Api.IntegrationTests.Clients;
 public interface IProductsApi
 {
     [Get("/api/v1/products")]
-    Task<IApiResponse<List<ProductResponse>>> ListAsync();
+    Task<IApiResponse<List<ProductListItemResponse>>> ListAsync();
 
     [Get("/api/v1/products/{id}")]
     Task<IApiResponse<ProductResponse>> GetAsync(Guid id);
