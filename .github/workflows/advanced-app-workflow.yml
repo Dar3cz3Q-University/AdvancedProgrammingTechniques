@@ -40,10 +40,10 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore AdvancedApp.slnx
+        run: dotnet restore tests/AdvancedApp.Api.IntegrationTests
 
       - name: Build
-        run: dotnet build AdvancedApp.slnx --configuration Release --no-restore
+        run: dotnet build tests/AdvancedApp.Api.IntegrationTests --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --solution AdvancedApp.slnx --configuration Release --no-build
+        run: dotnet test --project tests/AdvancedApp.Api.IntegrationTests --configuration Release --no-build

@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/AdvancedApp/" />
+  <Folder Name="/AdvancedApp/src/">
+    <Project Path="AdvancedApp/src/AdvancedApp.Api/AdvancedApp.Api.csproj" />
+    <Project Path="AdvancedApp/src/AdvancedApp.Application/AdvancedApp.Application.csproj" />
+    <Project Path="AdvancedApp/src/AdvancedApp.Contracts/AdvancedApp.Contracts.csproj" />
+    <Project Path="AdvancedApp/src/AdvancedApp.Domain/AdvancedApp.Domain.csproj" />
+    <Project Path="AdvancedApp/src/AdvancedApp.Infrastructure/AdvancedApp.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/AdvancedApp/tests/">
+    <Project Path="AdvancedApp/tests/AdvancedApp.Api.IntegrationTests/AdvancedApp.Api.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/NotificationSystem/" />
+  <Folder Name="/NotificationSystem/src/">
+    <Project Path="NotificationSystem/src/NotificationSystem.Api/NotificationSystem.Api.csproj" />
+    <Project Path="NotificationSystem/src/NotificationSystem.Application/NotificationSystem.Application.csproj" />
+    <Project Path="NotificationSystem/src/NotificationSystem.Contracts/NotificationSystem.Contracts.csproj" />
+    <Project Path="NotificationSystem/src/NotificationSystem.Domain/NotificationSystem.Domain.csproj" />
+    <Project Path="NotificationSystem/src/NotificationSystem.Infrastructure/NotificationSystem.Infrastructure.csproj" />
+    <Project Path="NotificationSystem/src/NotificationSystem.Worker/NotificationSystem.Worker.csproj" />
+  </Folder>
+  <Folder Name="/Shared/" />
+  <Folder Name="/Shared/src/">
+    <Project Path="Shared/src/Shared.Api/Shared.Api.csproj" />
+    <Project Path="Shared/src/Shared.Application/Shared.Application.csproj" />
+    <Project Path="Shared/src/Shared.Domain/Shared.Domain.csproj" />
+  </Folder>
+</Solution>

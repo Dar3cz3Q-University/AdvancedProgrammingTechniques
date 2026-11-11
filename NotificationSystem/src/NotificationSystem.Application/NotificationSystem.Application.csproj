@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NotificationSystem.Domain\NotificationSystem.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Shared\src\Shared.Application\Shared.Application.csproj" />
+  </ItemGroup>
+
+</Project>
