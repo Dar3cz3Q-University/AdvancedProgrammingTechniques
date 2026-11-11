@@ -26,6 +26,6 @@ Migracje uruchamiaj z katalogu głównego repozytorium:
 
 ```sh
 dotnet tool restore
-dotnet ef migrations add <Nazwa> --project src/AdvancedApp.Infrastructure --startup-project src/AdvancedApp.Api --output-dir Persistence/Migrations
+dotnet ef migrations add <Nazwa> --project src/AdvancedApp.Infrastructure --startup-project src/AdvancedApp.Api --output-dir Migrations
 dotnet ef database update --project src/AdvancedApp.Infrastructure --startup-project src/AdvancedApp.Api
 ```
