@@ -2,7 +2,7 @@ using System.Globalization;
 using AdvancedApp.Domain.Products;
 using ErrorOr;
 
-namespace AdvancedApp.Domain.Common;
+namespace AdvancedApp.Domain.Common.Errors;
 
 public static partial class Errors
 {

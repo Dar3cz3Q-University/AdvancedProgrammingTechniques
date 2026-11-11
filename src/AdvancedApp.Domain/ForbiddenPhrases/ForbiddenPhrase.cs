@@ -1,4 +1,4 @@
-using AdvancedApp.Domain.Common;
+using AdvancedApp.Domain.Common.Errors;
 using AdvancedApp.Domain.Common.Models;
 using AdvancedApp.Domain.ForbiddenPhrases.ValueObjects;
 using AdvancedApp.Domain.Products;
