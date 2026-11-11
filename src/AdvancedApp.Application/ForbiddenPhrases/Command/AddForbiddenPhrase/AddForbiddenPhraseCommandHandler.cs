@@ -1,3 +1,4 @@
+using AdvancedApp.Application.Common.Exceptions;
 using AdvancedApp.Application.Common.Interfaces.Persistence;
 using AdvancedApp.Domain.Common.Errors;
 using AdvancedApp.Domain.ForbiddenPhrases;
@@ -26,7 +27,15 @@ public sealed class AddForbiddenPhraseCommandHandler(IForbiddenPhraseRepository 
         }
 
         phrases.Add(phrase.Value);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            return Errors.ForbiddenPhrase.AlreadyExists(request.Text);
+        }
 
         return phrase;
     }

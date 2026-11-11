@@ -91,5 +91,8 @@ dotnet_naming_rule.private_fields_are_underscore_camel_case.symbols = private_fi
 dotnet_naming_rule.private_fields_are_underscore_camel_case.style = underscore_camel_case
 dotnet_naming_rule.private_fields_are_underscore_camel_case.severity = warning
 
+# Analyzers
+dotnet_diagnostic.CA1032.severity = warning
+
 [**/Migrations/*.cs]
 generated_code = true

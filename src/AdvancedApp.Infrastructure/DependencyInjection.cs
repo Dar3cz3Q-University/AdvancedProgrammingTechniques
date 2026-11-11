@@ -3,6 +3,7 @@ using AdvancedApp.Application.Common.Interfaces.Persistence;
 using AdvancedApp.Infrastructure.Persistence;
 using AdvancedApp.Infrastructure.Persistence.Interceptors;
 using AdvancedApp.Infrastructure.Persistence.Repositories;
+using EntityFramework.Exceptions.PostgreSQL;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,7 @@ public static class DependencyInjection
         services.AddSingleton<ProductHistoryInterceptor>();
         services.AddDbContext<AppDbContext>((serviceProvider, options) => options
             .UseNpgsql(connectionString)
+            .UseExceptionProcessor()
             .AddInterceptors(serviceProvider.GetRequiredService<ProductHistoryInterceptor>()));
         services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
         services.AddScoped<IProductRepository, ProductRepository>();

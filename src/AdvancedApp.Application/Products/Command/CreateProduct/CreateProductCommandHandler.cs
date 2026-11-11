@@ -1,5 +1,7 @@
+using AdvancedApp.Application.Common.Exceptions;
 using AdvancedApp.Application.Common.Interfaces.Persistence;
 using AdvancedApp.Application.Products.Common;
+using AdvancedApp.Domain.Common.Errors;
 using AdvancedApp.Domain.Products;
 using ErrorOr;
 using MediatR;
@@ -28,7 +30,15 @@ public sealed class CreateProductCommandHandler(
         }
 
         products.Add(product.Value);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            return Errors.Product.NameTaken(product.Value.Name);
+        }
 
         return product;
     }

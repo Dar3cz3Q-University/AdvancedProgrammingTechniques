@@ -1,3 +1,4 @@
+using AdvancedApp.Application.Common.Exceptions;
 using AdvancedApp.Application.Common.Interfaces.Persistence;
 using AdvancedApp.Application.Products.Common;
 using AdvancedApp.Domain.Common.Errors;
@@ -36,7 +37,14 @@ public sealed class UpdateProductCommandHandler(
             return nameCheck.Errors;
         }
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            return Errors.Product.NameTaken(product.Name);
+        }
 
         return product;
     }
