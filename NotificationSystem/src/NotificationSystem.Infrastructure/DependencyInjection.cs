@@ -1,13 +1,16 @@
 using System.Globalization;
 using Hangfire;
 using Hangfire.PostgreSql;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using NotificationSystem.Application.Common.Interfaces.Messaging;
 using NotificationSystem.Application.Common.Interfaces.Persistence;
 using NotificationSystem.Application.Common.Interfaces.Scheduling;
 using NotificationSystem.Application.Common.Options;
+using NotificationSystem.Infrastructure.Messaging;
 using NotificationSystem.Infrastructure.Persistence;
 using NotificationSystem.Infrastructure.Persistence.Repositories;
 using NotificationSystem.Infrastructure.Scheduling;
@@ -49,6 +52,35 @@ public static class DependencyInjection
             .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString)));
         services.AddHangfireServer();
         services.AddScoped<INotificationScheduler, HangfireNotificationScheduler>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddMessaging(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddMassTransit(bus =>
+        {
+            bus.AddEntityFrameworkOutbox<AppDbContext>(outbox =>
+            {
+                outbox.UsePostgres();
+                outbox.UseBusOutbox();
+            });
+
+            bus.UsingRabbitMq((context, rabbit) =>
+            {
+                rabbit.Host(
+                    GetRequired(configuration, "RABBITMQ_HOST"),
+                    ushort.Parse(GetRequired(configuration, "RABBITMQ_PORT"), CultureInfo.InvariantCulture),
+                    "/",
+                    host =>
+                    {
+                        host.Username(GetRequired(configuration, "RABBITMQ_USER"));
+                        host.Password(GetRequired(configuration, "RABBITMQ_PASSWORD"));
+                    });
+                rabbit.ConfigureEndpoints(context);
+            });
+        });
+        services.AddScoped<INotificationQueue, NotificationQueue>();
 
         return services;
     }

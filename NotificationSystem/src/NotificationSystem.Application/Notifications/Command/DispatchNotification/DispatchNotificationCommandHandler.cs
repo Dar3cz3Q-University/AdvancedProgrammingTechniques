@@ -1,5 +1,6 @@
 using ErrorOr;
 using MediatR;
+using NotificationSystem.Application.Common.Interfaces.Messaging;
 using NotificationSystem.Application.Common.Interfaces.Persistence;
 using NotificationSystem.Domain.Common.Errors;
 using NotificationSystem.Domain.Notifications.ValueObjects;
@@ -8,8 +9,10 @@ using Shared.Application.Persistence;
 
 namespace NotificationSystem.Application.Notifications.Command.DispatchNotification;
 
-public sealed class DispatchNotificationCommandHandler(INotificationRepository notifications, IUnitOfWork unitOfWork)
-    : IRequestHandler<DispatchNotificationCommand, ErrorOr<Success>>
+public sealed class DispatchNotificationCommandHandler(
+    INotificationRepository notifications,
+    INotificationQueue queue,
+    IUnitOfWork unitOfWork) : IRequestHandler<DispatchNotificationCommand, ErrorOr<Success>>
 {
     public async Task<ErrorOr<Success>> Handle(DispatchNotificationCommand request, CancellationToken cancellationToken)
     {
@@ -25,6 +28,8 @@ public sealed class DispatchNotificationCommandHandler(INotificationRepository n
         {
             return Result.Success;
         }
+
+        await queue.EnqueueAsync(notification, cancellationToken);
 
         try
         {

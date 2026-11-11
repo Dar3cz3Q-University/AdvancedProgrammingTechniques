@@ -30,6 +30,10 @@ public static partial class Errors
             code: "TimeZone",
             description: "TimeZone must be a valid IANA time zone, e.g. Europe/Warsaw.");
 
+        public static Error ConcurrentModification => Error.Conflict(
+            code: "Notification.ConcurrentModification",
+            description: "Notification was changed by another operation. Reload it and try again.");
+
         public static Error AlreadySent => Error.Conflict(
             code: "Notification.AlreadySent",
             description: "Notification has already been sent.");

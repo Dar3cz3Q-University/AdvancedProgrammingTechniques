@@ -4,6 +4,7 @@ using NotificationSystem.Application.Common.Interfaces.Persistence;
 using NotificationSystem.Domain.Common.Errors;
 using NotificationSystem.Domain.Notifications;
 using NotificationSystem.Domain.Notifications.ValueObjects;
+using Shared.Application.Exceptions;
 using Shared.Application.Persistence;
 
 namespace NotificationSystem.Application.Notifications.Command.CancelNotification;
@@ -29,7 +30,14 @@ public sealed class CancelNotificationCommandHandler(INotificationRepository not
             return cancel.Errors;
         }
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return Errors.Notification.ConcurrentModification;
+        }
 
         return notification;
     }

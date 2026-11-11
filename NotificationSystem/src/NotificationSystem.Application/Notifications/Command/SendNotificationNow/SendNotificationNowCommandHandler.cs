@@ -5,6 +5,7 @@ using NotificationSystem.Application.Common.Interfaces.Scheduling;
 using NotificationSystem.Domain.Common.Errors;
 using NotificationSystem.Domain.Notifications;
 using NotificationSystem.Domain.Notifications.ValueObjects;
+using Shared.Application.Exceptions;
 using Shared.Application.Persistence;
 
 namespace NotificationSystem.Application.Notifications.Command.SendNotificationNow;
@@ -33,7 +34,15 @@ public sealed class SendNotificationNowCommandHandler(
             return sendNow.Errors;
         }
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return Errors.Notification.ConcurrentModification;
+        }
+
         scheduler.ScheduleDispatch(notification.Id, notification.DeliverAt);
 
         return notification;
