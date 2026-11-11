@@ -1,0 +1,38 @@
+using ErrorOr;
+using MediatR;
+using NotificationSystem.Application.Common.Interfaces.Persistence;
+using NotificationSystem.Domain.Common.Errors;
+using NotificationSystem.Domain.Notifications;
+using NotificationSystem.Domain.Notifications.ValueObjects;
+using Shared.Application.Persistence;
+
+namespace NotificationSystem.Application.Notifications.Command.SendNotificationNow;
+
+public sealed class SendNotificationNowCommandHandler(
+    INotificationRepository notifications,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : IRequestHandler<SendNotificationNowCommand, ErrorOr<Notification>>
+{
+    public async Task<ErrorOr<Notification>> Handle(
+        SendNotificationNowCommand request,
+        CancellationToken cancellationToken)
+    {
+        var notification = await notifications.GetByIdAsync(NotificationId.Create(request.Id), cancellationToken);
+
+        if (notification is null)
+        {
+            return Errors.Notification.NotFound;
+        }
+
+        var sendNow = notification.SendNow(timeProvider.GetUtcNow());
+
+        if (sendNow.IsError)
+        {
+            return sendNow.Errors;
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return notification;
+    }
+}

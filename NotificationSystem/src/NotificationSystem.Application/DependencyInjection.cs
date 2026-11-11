@@ -5,6 +5,11 @@ namespace NotificationSystem.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services) =>
+    public static IServiceCollection AddApplication(this IServiceCollection services)
+    {
         services.AddApplicationDefaults(typeof(DependencyInjection).Assembly);
+        services.AddSingleton(TimeProvider.System);
+
+        return services;
+    }
 }

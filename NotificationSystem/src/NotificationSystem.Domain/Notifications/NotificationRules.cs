@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
+using NotificationSystem.Domain.Notifications.ValueObjects;
 
 namespace NotificationSystem.Domain.Notifications;
 
@@ -9,6 +10,8 @@ public static partial class NotificationRules
     public const int MaxRecipientLength = 254;
     public const int MaxContentLength = 2000;
     public const int MaxDeliveryAttempts = 3;
+
+    public static readonly QuietHours QuietHours = new(new TimeOnly(22, 0), new TimeOnly(8, 0));
 
     public static bool TryParseChannel(string channel, out NotificationChannel parsedChannel) =>
         TryParseName(channel, out parsedChannel);
