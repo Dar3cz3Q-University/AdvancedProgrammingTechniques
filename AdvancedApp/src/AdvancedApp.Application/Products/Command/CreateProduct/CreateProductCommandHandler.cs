@@ -4,6 +4,7 @@ using AdvancedApp.Domain.Products;
 using ErrorOr;
 using MediatR;
 using Shared.Application.Exceptions;
+using Shared.Application.Persistence;
 
 namespace AdvancedApp.Application.Products.Command.CreateProduct;
 

@@ -3,6 +3,7 @@ using AdvancedApp.Domain.Common.Errors;
 using AdvancedApp.Domain.ForbiddenPhrases.ValueObjects;
 using ErrorOr;
 using MediatR;
+using Shared.Application.Persistence;
 
 namespace AdvancedApp.Application.ForbiddenPhrases.Command.DeleteForbiddenPhrase;
 

@@ -1,4 +1,4 @@
-namespace AdvancedApp.Application.Common.Interfaces.Persistence;
+namespace Shared.Application.Persistence;
 
 public interface IUnitOfWork
 {

@@ -3,6 +3,7 @@ using AdvancedApp.Domain.Common.Errors;
 using AdvancedApp.Domain.Products.ValueObjects;
 using ErrorOr;
 using MediatR;
+using Shared.Application.Persistence;
 
 namespace AdvancedApp.Application.Products.Command.DeleteProduct;
 

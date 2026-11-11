@@ -5,6 +5,7 @@ using AdvancedApp.Domain.Products.ValueObjects;
 using ErrorOr;
 using MediatR;
 using Shared.Application.Exceptions;
+using Shared.Application.Persistence;
 
 namespace AdvancedApp.Application.Products.Command.UpdateProduct;
 

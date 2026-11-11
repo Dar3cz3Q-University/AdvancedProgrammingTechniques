@@ -1,9 +1,9 @@
-using AdvancedApp.Application.Common.Interfaces.Persistence;
 using AdvancedApp.Domain.ForbiddenPhrases;
 using AdvancedApp.Domain.Products;
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
 using Shared.Application.Exceptions;
+using Shared.Application.Persistence;
 
 namespace AdvancedApp.Infrastructure.Persistence;
 
