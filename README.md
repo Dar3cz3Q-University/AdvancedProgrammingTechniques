@@ -29,3 +29,11 @@ dotnet tool restore
 dotnet ef migrations add <Nazwa> --project src/AdvancedApp.Infrastructure --startup-project src/AdvancedApp.Api --output-dir Migrations
 dotnet ef database update --project src/AdvancedApp.Infrastructure --startup-project src/AdvancedApp.Api
 ```
+
+## Testy
+
+Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL dla testów tworzy Testcontainers, więc potrzebny jest działający Docker.
+
+```sh
+dotnet test
+```

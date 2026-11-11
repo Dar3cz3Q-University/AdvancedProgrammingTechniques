@@ -6,4 +6,7 @@
     <Project Path="src/AdvancedApp.Domain/AdvancedApp.Domain.csproj" />
     <Project Path="src/AdvancedApp.Infrastructure/AdvancedApp.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AdvancedApp.Api.IntegrationTests/AdvancedApp.Api.IntegrationTests.csproj" />
+  </Folder>
 </Solution>
