@@ -60,7 +60,7 @@ public sealed class ProductsController(ISender sender, IMapper mapper) : ApiCont
     [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Update(Guid id, ProductRequest request, CancellationToken cancellationToken)
     {
-        var command = mapper.Map<UpdateProductCommand>(request) with { Id = id };
+        var command = mapper.Map<UpdateProductCommand>((id, request));
         var product = await sender.Send(command, cancellationToken);
 
         return product.Match(value => Ok(mapper.Map<ProductResponse>(value)), Problem);

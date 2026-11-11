@@ -1,7 +1,5 @@
 using AdvancedApp.Application.Common;
 using FluentValidation;
-using Mapster;
-using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AdvancedApp.Application;
@@ -18,11 +16,6 @@ public static class DependencyInjection
             configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly);
-
-        var mappingConfig = new TypeAdapterConfig();
-        mappingConfig.Scan(assembly);
-        services.AddSingleton(mappingConfig);
-        services.AddScoped<IMapper, ServiceMapper>();
 
         return services;
     }
