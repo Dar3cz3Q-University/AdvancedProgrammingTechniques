@@ -1,6 +1,5 @@
 using AdvancedApp.Application.Common.Exceptions;
 using AdvancedApp.Application.Common.Interfaces.Persistence;
-using AdvancedApp.Application.Products.Common;
 using AdvancedApp.Domain.Common.Errors;
 using AdvancedApp.Domain.Products;
 using AdvancedApp.Domain.Products.ValueObjects;
@@ -9,10 +8,8 @@ using MediatR;
 
 namespace AdvancedApp.Application.Products.Command.UpdateProduct;
 
-public sealed class UpdateProductCommandHandler(
-    IProductRepository products,
-    ProductNameGuard nameGuard,
-    IUnitOfWork unitOfWork) : IRequestHandler<UpdateProductCommand, ErrorOr<Product>>
+public sealed class UpdateProductCommandHandler(IProductRepository products, IUnitOfWork unitOfWork)
+    : IRequestHandler<UpdateProductCommand, ErrorOr<Product>>
 {
     public async Task<ErrorOr<Product>> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
@@ -30,11 +27,9 @@ public sealed class UpdateProductCommandHandler(
             return update.Errors;
         }
 
-        var nameCheck = await nameGuard.CheckAsync(product, cancellationToken);
-
-        if (nameCheck.IsError)
+        if (await products.IsNameTakenAsync(product.Name, product.Id, cancellationToken))
         {
-            return nameCheck.Errors;
+            return Errors.Product.NameTaken(product.Name);
         }
 
         try

@@ -1,5 +1,4 @@
 using AdvancedApp.Application.Common;
-using AdvancedApp.Application.Products.Common;
 using FluentValidation;
 using Mapster;
 using MapsterMapper;
@@ -24,7 +23,6 @@ public static class DependencyInjection
         mappingConfig.Scan(assembly);
         services.AddSingleton(mappingConfig);
         services.AddScoped<IMapper, ServiceMapper>();
-        services.AddScoped<ProductNameGuard>();
 
         return services;
     }
