@@ -26,6 +26,7 @@ services:
       - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:?}:15672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
+      - ./src/.docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
