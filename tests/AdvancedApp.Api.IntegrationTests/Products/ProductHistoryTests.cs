@@ -14,15 +14,13 @@ public sealed class ProductHistoryTests(ApiFactory factory) : ApiTestBase(factor
 
         var history = await GetHistory(product.Id);
 
-        Assert.Equivalent(
-            new[]
-            {
-                ("Created", "Category", (string?)null, (string?)"Books"),
-                ("Created", "Name", null, request.Name),
-                ("Created", "Price", null, "100.00"),
-                ("Created", "Quantity", null, "3"),
-            },
-            Simplify(history));
+        history.Should().BeEquivalentTo(
+        [
+            Entry("Created", "Category", null, "Books"),
+            Entry("Created", "Name", null, request.Name),
+            Entry("Created", "Price", null, "100.00"),
+            Entry("Created", "Quantity", null, "3"),
+        ]);
     }
 
     [Fact]
@@ -34,7 +32,7 @@ public sealed class ProductHistoryTests(ApiFactory factory) : ApiTestBase(factor
         await Products.UpdateAsync(product.Id, request with { Price = 150m });
 
         var updates = (await GetHistory(product.Id)).Where(entry => entry.ChangeType == "Updated");
-        Assert.Equivalent(new[] { ("Updated", "Price", (string?)"100.00", (string?)"150.00") }, Simplify(updates));
+        updates.Should().BeEquivalentTo([Entry("Updated", "Price", "100.00", "150.00")]);
     }
 
     [Fact]
@@ -45,7 +43,7 @@ public sealed class ProductHistoryTests(ApiFactory factory) : ApiTestBase(factor
 
         await Products.UpdateAsync(product.Id, TestData.Product(quantity: -1));
 
-        Assert.Equal(before.Count, (await GetHistory(product.Id)).Count);
+        (await GetHistory(product.Id)).Should().HaveSameCount(before);
     }
 
     [Fact]
@@ -57,15 +55,13 @@ public sealed class ProductHistoryTests(ApiFactory factory) : ApiTestBase(factor
         await Products.DeleteAsync(product.Id);
 
         var deletes = (await GetHistory(product.Id)).Where(entry => entry.ChangeType == "Deleted");
-        Assert.Equivalent(
-            new[]
-            {
-                ("Deleted", "Category", (string?)"Clothing", (string?)null),
-                ("Deleted", "Name", request.Name, null),
-                ("Deleted", "Price", "20.00", null),
-                ("Deleted", "Quantity", "1", null),
-            },
-            Simplify(deletes));
+        deletes.Should().BeEquivalentTo(
+        [
+            Entry("Deleted", "Category", "Clothing", null),
+            Entry("Deleted", "Name", request.Name, null),
+            Entry("Deleted", "Price", "20.00", null),
+            Entry("Deleted", "Quantity", "1", null),
+        ]);
     }
 
     [Fact]
@@ -73,18 +69,18 @@ public sealed class ProductHistoryTests(ApiFactory factory) : ApiTestBase(factor
     {
         var response = await Products.GetHistoryAsync(Guid.NewGuid());
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     private async Task<List<ProductHistoryEntryResponse>> GetHistory(Guid productId)
     {
         var response = await Products.GetHistoryAsync(productId);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
 
         return response.Content!;
     }
 
-    private static IEnumerable<(string, string, string?, string?)> Simplify(IEnumerable<ProductHistoryEntryResponse> history) =>
-        history.Select(entry => (entry.ChangeType, entry.PropertyName, entry.OldValue, entry.NewValue));
+    private static object Entry(string changeType, string propertyName, string? oldValue, string? newValue) =>
+        new { ChangeType = changeType, PropertyName = propertyName, OldValue = oldValue, NewValue = newValue };
 }

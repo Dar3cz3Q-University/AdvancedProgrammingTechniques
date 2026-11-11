@@ -14,10 +14,10 @@ public sealed class ForbiddenPhraseTests(ApiFactory factory) : ApiTestBase(facto
 
         var response = await ForbiddenPhrases.AddAsync(new ForbiddenPhraseRequest(text));
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(text, response.Content!.Text);
-        Assert.Equal(response.Content, (await ForbiddenPhrases.GetAsync(response.Content.Id)).Content);
-        Assert.Contains(response.Content, (await ForbiddenPhrases.ListAsync()).Content!);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        response.Content!.Text.Should().Be(text);
+        (await ForbiddenPhrases.GetAsync(response.Content.Id)).Content.Should().Be(response.Content);
+        (await ForbiddenPhrases.ListAsync()).Content.Should().Contain(response.Content);
     }
 
     [Fact]
@@ -28,8 +28,8 @@ public sealed class ForbiddenPhraseTests(ApiFactory factory) : ApiTestBase(facto
 
         var response = await ForbiddenPhrases.AddAsync(new ForbiddenPhraseRequest(text.ToUpperInvariant()));
 
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal("ForbiddenPhrase.AlreadyExists", ProblemResponse.From(response).ErrorCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        ProblemResponse.From(response).ErrorCode.Should().Be("ForbiddenPhrase.AlreadyExists");
     }
 
     [Theory]
@@ -40,8 +40,8 @@ public sealed class ForbiddenPhraseTests(ApiFactory factory) : ApiTestBase(facto
     {
         var response = await ForbiddenPhrases.AddAsync(new ForbiddenPhraseRequest(text));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["Text"], ProblemResponse.From(response).Errors.Keys);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ProblemResponse.From(response).Errors.Keys.Should().Equal("Text");
     }
 
     [Fact]
@@ -51,9 +51,9 @@ public sealed class ForbiddenPhraseTests(ApiFactory factory) : ApiTestBase(facto
 
         var response = await ForbiddenPhrases.DeleteAsync(phrase.Id);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await ForbiddenPhrases.GetAsync(phrase.Id)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await ForbiddenPhrases.DeleteAsync(phrase.Id)).StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ForbiddenPhrases.GetAsync(phrase.Id)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await ForbiddenPhrases.DeleteAsync(phrase.Id)).StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -63,10 +63,9 @@ public sealed class ForbiddenPhraseTests(ApiFactory factory) : ApiTestBase(facto
 
         var response = await Products.CreateAsync(TestData.Product(name: $"Ab{phrase.Text.ToUpperInvariant()}1"));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var errors = ProblemResponse.From(response).Errors;
-        Assert.Equal(["Name"], errors.Keys);
-        Assert.Contains(phrase.Text, errors["Name"].Single(), StringComparison.Ordinal);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ProblemResponse.From(response).Errors.Should().ContainSingle()
+            .Which.Should().BeEquivalentTo(new { Key = "Name", Value = new[] { $"Name contains the forbidden phrase '{phrase.Text}'." } });
     }
 
     [Fact]
@@ -77,8 +76,8 @@ public sealed class ForbiddenPhraseTests(ApiFactory factory) : ApiTestBase(facto
 
         var response = await Products.UpdateAsync(product.Id, TestData.Product(name: phrase.Text));
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(["Name"], ProblemResponse.From(response).Errors.Keys);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ProblemResponse.From(response).Errors.Keys.Should().Equal("Name");
     }
 
     [Fact]
@@ -86,18 +85,18 @@ public sealed class ForbiddenPhraseTests(ApiFactory factory) : ApiTestBase(facto
     {
         var phrase = await AddPhrase();
         var name = $"Ab{phrase.Text}";
-        Assert.Equal(HttpStatusCode.BadRequest, (await Products.CreateAsync(TestData.Product(name: name))).StatusCode);
+        (await Products.CreateAsync(TestData.Product(name: name))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         await ForbiddenPhrases.DeleteAsync(phrase.Id);
 
-        Assert.Equal(HttpStatusCode.Created, (await Products.CreateAsync(TestData.Product(name: name))).StatusCode);
+        (await Products.CreateAsync(TestData.Product(name: name))).StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
     private async Task<ForbiddenPhraseResponse> AddPhrase()
     {
         var response = await ForbiddenPhrases.AddAsync(new ForbiddenPhraseRequest(TestData.UniquePhrase()));
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
 
         return response.Content!;
     }

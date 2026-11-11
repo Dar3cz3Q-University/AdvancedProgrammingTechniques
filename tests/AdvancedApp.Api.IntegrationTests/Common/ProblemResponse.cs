@@ -8,10 +8,10 @@ public sealed record ProblemResponse(HttpStatusCode Status, string? ErrorCode, I
 {
     public static ProblemResponse From(IApiResponse response)
     {
-        Assert.True(response.HasResponseError(out var error));
-        Assert.NotNull(error.Content);
+        response.HasResponseError(out var error).Should().BeTrue();
+        error!.Content.Should().NotBeNull();
 
-        using var document = JsonDocument.Parse(error.Content);
+        using var document = JsonDocument.Parse(error.Content!);
         var root = document.RootElement;
 
         var errorCode = root.TryGetProperty("errorCode", out var code) ? code.GetString() : null;

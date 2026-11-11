@@ -26,7 +26,7 @@ public sealed class ProductValidationTests(ApiFactory factory) : ApiTestBase(fac
     {
         var response = await Products.CreateAsync(TestData.Product(name: TestData.UniqueName(length)));
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
     [Theory]
@@ -50,7 +50,7 @@ public sealed class ProductValidationTests(ApiFactory factory) : ApiTestBase(fac
     {
         var response = await Products.CreateAsync(TestData.Product(category: category, price: price));
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
     [Theory]
@@ -71,7 +71,7 @@ public sealed class ProductValidationTests(ApiFactory factory) : ApiTestBase(fac
     {
         var response = await Products.CreateAsync(TestData.Product(quantity: 0));
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public sealed class ProductValidationTests(ApiFactory factory) : ApiTestBase(fac
         var response = await Products.CreateAsync(new ProductRequest(null!, null!, null, null));
 
         var problem = AssertValidationProblem(response);
-        Assert.Equivalent(new[] { "Name", "Category", "Price", "Quantity" }, problem.Errors.Keys);
+        problem.Errors.Keys.Should().BeEquivalentTo("Name", "Category", "Price", "Quantity");
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class ProductValidationTests(ApiFactory factory) : ApiTestBase(fac
         var response = await Products.CreateAsync(new ProductRequest("x", "Toys", 1m, -1));
 
         var problem = AssertValidationProblem(response);
-        Assert.Equivalent(new[] { "Name", "Category", "Quantity" }, problem.Errors.Keys);
+        problem.Errors.Keys.Should().BeEquivalentTo("Name", "Category", "Quantity");
     }
 
     private async Task AssertRejectedOnCreateAndUpdate(ProductRequest request, string field)
@@ -105,17 +105,17 @@ public sealed class ProductValidationTests(ApiFactory factory) : ApiTestBase(fac
         var create = await Products.CreateAsync(request);
         var update = await Products.UpdateAsync(existing.Id, request);
 
-        Assert.Equal([field], AssertValidationProblem(create).Errors.Keys);
-        Assert.Equal([field], AssertValidationProblem(update).Errors.Keys);
-        Assert.Equal(existing, (await Products.GetAsync(existing.Id)).Content);
+        AssertValidationProblem(create).Errors.Keys.Should().Equal(field);
+        AssertValidationProblem(update).Errors.Keys.Should().Equal(field);
+        (await Products.GetAsync(existing.Id)).Content.Should().Be(existing);
     }
 
     private static ProblemResponse AssertValidationProblem(IApiResponse response)
     {
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
         var problem = ProblemResponse.From(response);
-        Assert.All(problem.Errors.Values, messages => Assert.All(messages, message => Assert.False(string.IsNullOrWhiteSpace(message))));
+        problem.Errors.Values.SelectMany(messages => messages).Should().AllSatisfy(message => message.Should().NotBeNullOrWhiteSpace());
 
         return problem;
     }

@@ -13,14 +13,17 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.CreateAsync(request);
 
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.NotNull(response.Content);
-        Assert.NotEqual(Guid.Empty, response.Content.Id);
-        Assert.Equal(request.Name, response.Content.Name);
-        Assert.Equal("Electronics", response.Content.Category);
-        Assert.Equal(1999.99m, response.Content.Price);
-        Assert.Equal(5, response.Content.Quantity);
-        Assert.EndsWith($"/api/v1/products/{response.Content.Id}", response.Headers?.Location?.ToString(), StringComparison.OrdinalIgnoreCase);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        response.Content.Should().BeEquivalentTo(new
+        {
+            request.Name,
+            Category = "Electronics",
+            Price = 1999.99m,
+            Quantity = 5,
+        });
+        response.Content!.Id.Should().NotBeEmpty();
+        var location = response.Headers?.Location?.ToString();
+        location.Should().EndWithEquivalentOf($"/api/v1/products/{response.Content.Id}");
     }
 
     [Fact]
@@ -30,8 +33,8 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.GetAsync(created.Id);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(created, response.Content);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Should().Be(created);
     }
 
     [Fact]
@@ -42,9 +45,12 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.ListAsync();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains(new ProductListItemResponse(first.Id, first.Name, first.Price), response.Content!);
-        Assert.Contains(new ProductListItemResponse(second.Id, second.Name, second.Price), response.Content!);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Should().Contain(
+        [
+            new ProductListItemResponse(first.Id, first.Name, first.Price),
+            new ProductListItemResponse(second.Id, second.Name, second.Price),
+        ]);
     }
 
     [Fact]
@@ -55,9 +61,9 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.UpdateAsync(created.Id, request);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(new(created.Id, request.Name, "Clothing", 250m, 0), response.Content);
-        Assert.Equal(response.Content, (await Products.GetAsync(created.Id)).Content);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content.Should().Be(new ProductResponse(created.Id, request.Name, "Clothing", 250m, 0));
+        (await Products.GetAsync(created.Id)).Content.Should().Be(response.Content);
     }
 
     [Fact]
@@ -67,7 +73,7 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.UpdateAsync(created.Id, TestData.Product(name: created.Name, quantity: 99));
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -77,8 +83,8 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.DeleteAsync(created.Id);
 
-        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await Products.GetAsync(created.Id)).StatusCode);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await Products.GetAsync(created.Id)).StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -90,8 +96,8 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
         var update = await Products.UpdateAsync(id, TestData.Product());
         var delete = await Products.DeleteAsync(id);
 
-        Assert.All([get, update, delete], response => Assert.Equal(HttpStatusCode.NotFound, response.StatusCode));
-        Assert.Equal("Product.NotFound", ProblemResponse.From(get).ErrorCode);
+        new[] { get.StatusCode, update.StatusCode, delete.StatusCode }.Should().AllBeEquivalentTo(HttpStatusCode.NotFound);
+        ProblemResponse.From(get).ErrorCode.Should().Be("Product.NotFound");
     }
 
     [Fact]
@@ -102,8 +108,8 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.CreateAsync(TestData.Product(name: name.ToLowerInvariant()));
 
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal("Product.NameTaken", ProblemResponse.From(response).ErrorCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        ProblemResponse.From(response).ErrorCode.Should().Be("Product.NameTaken");
     }
 
     [Fact]
@@ -114,8 +120,8 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var response = await Products.UpdateAsync(updated.Id, TestData.Product(name: existing.Name));
 
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        Assert.Equal("Product.NameTaken", ProblemResponse.From(response).ErrorCode);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        ProblemResponse.From(response).ErrorCode.Should().Be("Product.NameTaken");
     }
 
     [Fact]
@@ -125,9 +131,8 @@ public sealed class ProductCrudTests(ApiFactory factory) : ApiTestBase(factory)
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => Products.CreateAsync(request)));
 
-        Assert.Single(responses, response => response.StatusCode == HttpStatusCode.Created);
-        Assert.All(
-            responses.Where(response => response.StatusCode != HttpStatusCode.Created),
-            response => Assert.Equal(HttpStatusCode.Conflict, response.StatusCode));
+        var statusCodes = responses.Select(response => response.StatusCode).ToList();
+        statusCodes.Should().ContainSingle(status => status == HttpStatusCode.Created);
+        statusCodes.Should().OnlyContain(status => status == HttpStatusCode.Created || status == HttpStatusCode.Conflict);
     }
 }
