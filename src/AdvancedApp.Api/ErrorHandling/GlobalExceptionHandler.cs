@@ -1,4 +1,4 @@
-using AdvancedApp.Domain.Common;
+using AdvancedApp.Domain.Common.Errors;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
