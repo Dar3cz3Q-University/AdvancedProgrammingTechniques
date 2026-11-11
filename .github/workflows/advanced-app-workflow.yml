@@ -3,8 +3,20 @@ name: Advanced App Workflow
 on:
   push:
     branches: [master]
+    paths:
+      - AdvancedApp/**
+      - .editorconfig
+      - Directory.Build.props
+      - global.json
+      - .github/workflows/advanced-app-workflow.yml
   pull_request:
     branches: [master]
+    paths:
+      - AdvancedApp/**
+      - .editorconfig
+      - Directory.Build.props
+      - global.json
+      - .github/workflows/advanced-app-workflow.yml
 
 permissions:
   contents: read
@@ -12,6 +24,9 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AdvancedApp
 
     steps:
       - name: Checkout

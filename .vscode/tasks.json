@@ -7,7 +7,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/AdvancedApp.Api/AdvancedApp.Api.csproj",
+        "${workspaceFolder}/AdvancedApp/src/AdvancedApp.Api/AdvancedApp.Api.csproj",
         "/property:GenerateFullPaths=true",
         "/consoleloggerparameters:NoSummary"
       ],
