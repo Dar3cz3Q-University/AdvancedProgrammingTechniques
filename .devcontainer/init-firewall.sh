@@ -139,13 +139,16 @@ iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 # Then allow only specific outbound traffic to allowed domains
 iptables -A OUTPUT -m set --match-set allowed-domains dst -j ACCEPT
 
-# Allow PostgreSQL published on the Docker host
+# Allow services published on the Docker host:
+# PostgreSQL (5432), RabbitMQ AMQP (5672) and RabbitMQ management UI (15672)
 DOCKER_HOST_IP=$(getent ahostsv4 host.docker.internal | awk 'NR==1 {print $1}' || true)
 if [ -n "$DOCKER_HOST_IP" ]; then
-    echo "Allowing PostgreSQL on Docker host $DOCKER_HOST_IP"
-    iptables -A OUTPUT -d "$DOCKER_HOST_IP" -p tcp --dport 5432 -j ACCEPT
+    for port in 5432 5672 15672; do
+        echo "Allowing port $port on Docker host $DOCKER_HOST_IP"
+        iptables -A OUTPUT -d "$DOCKER_HOST_IP" -p tcp --dport "$port" -j ACCEPT
+    done
 else
-    echo "WARN: Failed to resolve host.docker.internal, skipping PostgreSQL rule"
+    echo "WARN: Failed to resolve host.docker.internal, skipping Docker host rules"
 fi
 
 # Explicitly REJECT all other outbound traffic for immediate feedback
