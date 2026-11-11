@@ -1,5 +1,8 @@
 using System.Globalization;
+using AdvancedApp.Application.Common.Interfaces.Persistence;
 using AdvancedApp.Infrastructure.Persistence;
+using AdvancedApp.Infrastructure.Persistence.Interceptors;
+using AdvancedApp.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,7 +23,13 @@ public static class DependencyInjection
             Password = GetRequired(configuration, "POSTGRES_PASSWORD"),
         }.ConnectionString;
 
-        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddSingleton<ProductHistoryInterceptor>();
+        services.AddDbContext<AppDbContext>((serviceProvider, options) => options
+            .UseNpgsql(connectionString)
+            .AddInterceptors(serviceProvider.GetRequiredService<ProductHistoryInterceptor>()));
+        services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IForbiddenPhraseRepository, ForbiddenPhraseRepository>();
 
         return services;
     }
