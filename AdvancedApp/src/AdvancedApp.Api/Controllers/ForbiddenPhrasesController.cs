@@ -8,6 +8,7 @@ using Asp.Versioning;
 using MapsterMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Api.Controllers;
 
 namespace AdvancedApp.Api.Controllers;
 

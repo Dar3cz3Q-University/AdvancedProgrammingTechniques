@@ -1,8 +1,8 @@
 using AdvancedApp.Domain.Common.Errors;
-using AdvancedApp.Domain.Common.Models;
 using AdvancedApp.Domain.ForbiddenPhrases.ValueObjects;
 using AdvancedApp.Domain.Products;
 using ErrorOr;
+using Shared.Domain.Models;
 
 namespace AdvancedApp.Domain.ForbiddenPhrases;
 

@@ -1,10 +1,10 @@
-using AdvancedApp.Application.Common.Exceptions;
 using AdvancedApp.Application.Common.Interfaces.Persistence;
 using AdvancedApp.Domain.Common.Errors;
 using AdvancedApp.Domain.Products;
 using AdvancedApp.Domain.Products.ValueObjects;
 using ErrorOr;
 using MediatR;
+using Shared.Application.Exceptions;
 
 namespace AdvancedApp.Application.Products.Command.UpdateProduct;
 

@@ -1,9 +1,9 @@
-using AdvancedApp.Api.ErrorHandling;
 using ErrorOr;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Shared.Api.ErrorHandling;
 
-namespace AdvancedApp.Api.Controllers;
+namespace Shared.Api.Controllers;
 
 [ApiController]
 public abstract class ApiController : ControllerBase

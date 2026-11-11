@@ -1,7 +1,7 @@
 using AdvancedApp.Domain.Common.Errors;
-using AdvancedApp.Domain.Common.Models;
 using AdvancedApp.Domain.Products.ValueObjects;
 using ErrorOr;
+using Shared.Domain.Models;
 
 namespace AdvancedApp.Domain.Products;
 

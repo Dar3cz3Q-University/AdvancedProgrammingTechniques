@@ -1,5 +1,5 @@
-using AdvancedApp.Domain.Common.Models;
 using AdvancedApp.Domain.Products.ValueObjects;
+using Shared.Domain.Models;
 
 namespace AdvancedApp.Domain.Products;
 

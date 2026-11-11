@@ -1,11 +1,13 @@
-using AdvancedApp.Domain.Common.Errors;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.Extensions.Logging;
+using Shared.Domain.Errors;
 
-namespace AdvancedApp.Api.ErrorHandling;
+namespace Shared.Api.ErrorHandling;
 
-internal sealed partial class GlobalExceptionHandler(
+public sealed partial class GlobalExceptionHandler(
     ProblemDetailsFactory problemDetailsFactory,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
@@ -16,7 +18,7 @@ internal sealed partial class GlobalExceptionHandler(
     {
         LogUnhandledException(logger, exception, httpContext.Request.Method, httpContext.Request.Path);
 
-        var problemDetails = problemDetailsFactory.CreateProblemDetails(httpContext, Errors.General.Unexpected);
+        var problemDetails = problemDetailsFactory.CreateProblemDetails(httpContext, CommonErrors.Unexpected);
 
         httpContext.Response.StatusCode = problemDetails.Status!.Value;
         await httpContext.Response.WriteAsJsonAsync<ProblemDetails>(

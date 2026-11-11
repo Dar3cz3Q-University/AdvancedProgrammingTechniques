@@ -1,4 +1,4 @@
-using AdvancedApp.Domain.Common.Models;
+using Shared.Domain.Models;
 
 namespace AdvancedApp.Domain.Products.ValueObjects;
 

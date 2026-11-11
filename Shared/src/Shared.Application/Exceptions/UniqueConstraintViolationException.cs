@@ -1,4 +1,4 @@
-namespace AdvancedApp.Application.Common.Exceptions;
+namespace Shared.Application.Exceptions;
 
 public sealed class UniqueConstraintViolationException : Exception
 {

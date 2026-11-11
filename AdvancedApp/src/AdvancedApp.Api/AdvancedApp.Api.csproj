@@ -19,6 +19,7 @@
     <ProjectReference Include="..\AdvancedApp.Application\AdvancedApp.Application.csproj" />
     <ProjectReference Include="..\AdvancedApp.Contracts\AdvancedApp.Contracts.csproj" />
     <ProjectReference Include="..\AdvancedApp.Infrastructure\AdvancedApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\Shared\src\Shared.Api\Shared.Api.csproj" />
   </ItemGroup>
 
 </Project>

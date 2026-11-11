@@ -1,9 +1,9 @@
 using AdvancedApp.Api.Common.Mapping;
-using AdvancedApp.Api.ErrorHandling;
 using AdvancedApp.Application;
 using AdvancedApp.Infrastructure;
 using Asp.Versioning;
 using DotNetEnv;
+using Shared.Api.ErrorHandling;
 
 Env.NoClobber().TraversePath().Load();
 

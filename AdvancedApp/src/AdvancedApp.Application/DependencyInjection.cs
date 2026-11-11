@@ -1,6 +1,6 @@
-using AdvancedApp.Application.Common;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Application.Behaviors;
 
 namespace AdvancedApp.Application;
 

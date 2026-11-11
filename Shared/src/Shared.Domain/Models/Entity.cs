@@ -1,4 +1,4 @@
-namespace AdvancedApp.Domain.Common.Models;
+namespace Shared.Domain.Models;
 
 public abstract class Entity<TId> : IEquatable<Entity<TId>>
     where TId : notnull

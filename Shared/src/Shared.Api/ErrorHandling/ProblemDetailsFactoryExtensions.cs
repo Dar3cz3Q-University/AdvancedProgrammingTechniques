@@ -1,8 +1,9 @@
 using ErrorOr;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 
-namespace AdvancedApp.Api.ErrorHandling;
+namespace Shared.Api.ErrorHandling;
 
 internal static class ProblemDetailsFactoryExtensions
 {

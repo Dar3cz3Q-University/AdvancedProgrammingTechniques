@@ -2,12 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AdvancedApp.Domain\AdvancedApp.Domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="FluentValidation" Version="12.2.0" />
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
-    <PackageReference Include="MediatR" Version="14.3.0" />
+    <ProjectReference Include="..\..\..\Shared\src\Shared.Application\Shared.Application.csproj" />
   </ItemGroup>
 
 </Project>
