@@ -18,6 +18,7 @@ builder.Services.AddApiDefaults();
 
 var app = builder.Build();
 
+await app.Services.MigrateDatabaseAsync();
 app.Services.UseScheduling();
 
 if (app.Environment.IsDevelopment())

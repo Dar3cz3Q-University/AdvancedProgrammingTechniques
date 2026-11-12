@@ -73,6 +73,12 @@ public static class DependencyInjection
             bus.UsingRabbitMq((context, rabbit) =>
             {
                 ConfigureRabbitMqHost(rabbit, configuration);
+
+                rabbit.Publish<SendEmailNotification>(publish =>
+                    publish.BindQueue(publish.Exchange.ExchangeName, ChannelQueues.Email, ChannelQueues.Configure));
+                rabbit.Publish<SendPushNotification>(publish =>
+                    publish.BindQueue(publish.Exchange.ExchangeName, ChannelQueues.Push, ChannelQueues.Configure));
+
                 rabbit.ConfigureEndpoints(context);
             });
         });
@@ -98,14 +104,14 @@ public static class DependencyInjection
                 int.Parse(GetRequired(configuration, "SMTP_PORT"), CultureInfo.InvariantCulture),
                 GetRequired(configuration, "SMTP_FROM")));
             services.AddTransient<INotificationSender, EmailNotificationSender>();
-            queueName = "notifications-email";
+            queueName = ChannelQueues.Email;
             addConsumer = bus => bus.AddConsumer<SendEmailNotificationConsumer>();
         }
         else
         {
             services.AddHttpClient<INotificationSender, PushNotificationSender>(client => client.BaseAddress = new Uri(
                 $"http://{GetRequired(configuration, "NTFY_HOST")}:{GetRequired(configuration, "NTFY_PORT")}/"));
-            queueName = "notifications-push";
+            queueName = ChannelQueues.Push;
             addConsumer = bus => bus.AddConsumer<SendPushNotificationConsumer>();
         }
 
@@ -119,7 +125,7 @@ public static class DependencyInjection
                 rabbit.ReceiveEndpoint(queueName, endpoint =>
                 {
                     endpoint.PrefetchCount = 1;
-                    endpoint.SetQueueArgument("x-max-priority", (int)MessagePriority.Max);
+                    ChannelQueues.Configure(endpoint);
                     endpoint.UseMessageRetry(retry => retry.Interval(
                         NotificationRules.MaxDeliveryAttempts - 1,
                         TimeSpan.FromSeconds(5)));
@@ -129,6 +135,12 @@ public static class DependencyInjection
         });
 
         return services;
+    }
+
+    public static async Task MigrateDatabaseAsync(this IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     }
 
     public static IServiceProvider UseScheduling(this IServiceProvider serviceProvider)
@@ -147,7 +159,7 @@ public static class DependencyInjection
         rabbit.Host(
             GetRequired(configuration, "RABBITMQ_HOST"),
             ushort.Parse(GetRequired(configuration, "RABBITMQ_PORT"), CultureInfo.InvariantCulture),
-            "/",
+            GetRequired(configuration, "RABBITMQ_VHOST"),
             host =>
             {
                 host.Username(GetRequired(configuration, "RABBITMQ_USER"));

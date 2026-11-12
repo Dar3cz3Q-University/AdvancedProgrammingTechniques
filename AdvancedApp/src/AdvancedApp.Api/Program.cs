@@ -15,6 +15,8 @@ builder.Services.AddApiDefaults();
 
 var app = builder.Build();
 
+await app.Services.MigrateDatabaseAsync();
+
 app.UseApiDefaults("AdvancedApp API");
 
 app.Run();

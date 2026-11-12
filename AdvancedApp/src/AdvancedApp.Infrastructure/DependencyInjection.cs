@@ -37,6 +37,12 @@ public static class DependencyInjection
         return services;
     }
 
+    public static async Task MigrateDatabaseAsync(this IServiceProvider serviceProvider)
+    {
+        using var scope = serviceProvider.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    }
+
     private static string GetRequired(IConfiguration configuration, string key)
     {
         var value = configuration[key];
