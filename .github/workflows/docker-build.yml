@@ -1,0 +1,26 @@
+name: Docker Build
+
+on:
+  workflow_call:
+    inputs:
+      dockerfiles:
+        description: JSON array of Dockerfile paths, built from the repository root
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dockerfile: ${{ fromJSON(inputs.dockerfiles) }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build --file ${{ matrix.dockerfile }} .

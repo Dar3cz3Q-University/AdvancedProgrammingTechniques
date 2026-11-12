@@ -7,18 +7,22 @@ on:
       - AdvancedApp/**
       - Shared/**
       - .editorconfig
+      - .dockerignore
       - Directory.Build.props
       - global.json
       - .github/workflows/advanced-app-workflow.yml
+      - .github/workflows/docker-build.yml
   pull_request:
     branches: [master]
     paths:
       - AdvancedApp/**
       - Shared/**
       - .editorconfig
+      - .dockerignore
       - Directory.Build.props
       - global.json
       - .github/workflows/advanced-app-workflow.yml
+      - .github/workflows/docker-build.yml
 
 permissions:
   contents: read
@@ -47,3 +51,11 @@ jobs:
 
       - name: Test
         run: dotnet test --project tests/AdvancedApp.Api.IntegrationTests --configuration Release --no-build
+
+  docker:
+    uses: ./.github/workflows/docker-build.yml
+    with:
+      dockerfiles: >-
+        [
+          "AdvancedApp/src/AdvancedApp.Api/Dockerfile"
+        ]
