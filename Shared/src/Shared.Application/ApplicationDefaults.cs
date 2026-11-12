@@ -7,14 +7,20 @@ namespace Shared.Application;
 
 public static class ApplicationDefaults
 {
-    public static IServiceCollection AddApplicationDefaults(this IServiceCollection services, Assembly assembly)
+    public static IServiceCollection AddApplicationDefaults(
+        this IServiceCollection services,
+        Assembly assembly,
+        Func<Type, bool>? includeType = null)
     {
+        var include = includeType ?? (_ => true);
+
         services.AddMediatR(configuration =>
         {
             configuration.RegisterServicesFromAssembly(assembly);
+            configuration.TypeEvaluator = include;
             configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
-        services.AddValidatorsFromAssembly(assembly);
+        services.AddValidatorsFromAssembly(assembly, filter: result => include(result.ValidatorType));
 
         return services;
     }

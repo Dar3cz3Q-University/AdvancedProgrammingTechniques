@@ -36,6 +36,30 @@
         "pattern": "\\bNow listening on:\\s+https?://\\S+",
         "uriFormat": "http://localhost:5100/swagger"
       }
+    },
+    {
+      "name": "NotificationSystem.Worker (email)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: NotificationSystem.Worker",
+      "program": "${workspaceFolder}/NotificationSystem/src/NotificationSystem.Worker/bin/Debug/net10.0/NotificationSystem.Worker.dll",
+      "cwd": "${workspaceFolder}/NotificationSystem/src/NotificationSystem.Worker",
+      "launchSettingsFilePath": "${workspaceFolder}/NotificationSystem/src/NotificationSystem.Worker/Properties/launchSettings.json",
+      "launchSettingsProfile": "Email",
+      "console": "internalConsole",
+      "stopAtEntry": false
+    },
+    {
+      "name": "NotificationSystem.Worker (push)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: NotificationSystem.Worker",
+      "program": "${workspaceFolder}/NotificationSystem/src/NotificationSystem.Worker/bin/Debug/net10.0/NotificationSystem.Worker.dll",
+      "cwd": "${workspaceFolder}/NotificationSystem/src/NotificationSystem.Worker",
+      "launchSettingsFilePath": "${workspaceFolder}/NotificationSystem/src/NotificationSystem.Worker/Properties/launchSettings.json",
+      "launchSettingsProfile": "Push",
+      "console": "internalConsole",
+      "stopAtEntry": false
     }
   ]
 }

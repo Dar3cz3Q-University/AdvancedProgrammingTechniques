@@ -6,11 +6,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using NotificationSystem.Application.Common.Interfaces.Delivery;
 using NotificationSystem.Application.Common.Interfaces.Messaging;
 using NotificationSystem.Application.Common.Interfaces.Persistence;
 using NotificationSystem.Application.Common.Interfaces.Scheduling;
 using NotificationSystem.Application.Common.Options;
+using NotificationSystem.Domain.Notifications;
+using NotificationSystem.Infrastructure.Delivery;
 using NotificationSystem.Infrastructure.Messaging;
+using NotificationSystem.Infrastructure.Messaging.Consumers;
 using NotificationSystem.Infrastructure.Persistence;
 using NotificationSystem.Infrastructure.Persistence.Repositories;
 using NotificationSystem.Infrastructure.Scheduling;
@@ -68,19 +72,61 @@ public static class DependencyInjection
 
             bus.UsingRabbitMq((context, rabbit) =>
             {
-                rabbit.Host(
-                    GetRequired(configuration, "RABBITMQ_HOST"),
-                    ushort.Parse(GetRequired(configuration, "RABBITMQ_PORT"), CultureInfo.InvariantCulture),
-                    "/",
-                    host =>
-                    {
-                        host.Username(GetRequired(configuration, "RABBITMQ_USER"));
-                        host.Password(GetRequired(configuration, "RABBITMQ_PASSWORD"));
-                    });
+                ConfigureRabbitMqHost(rabbit, configuration);
                 rabbit.ConfigureEndpoints(context);
             });
         });
         services.AddScoped<INotificationQueue, NotificationQueue>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddChannelWorker(this IServiceCollection services, IConfiguration configuration)
+    {
+        if (!NotificationRules.TryParseChannel(GetRequired(configuration, "NOTIFICATION_CHANNEL"), out var channel))
+        {
+            throw new InvalidOperationException("Configuration value 'NOTIFICATION_CHANNEL' must be Email or Push.");
+        }
+
+        string queueName;
+        Action<IBusRegistrationConfigurator> addConsumer;
+
+        if (channel == NotificationChannel.Email)
+        {
+            services.AddSingleton(new SmtpSettings(
+                GetRequired(configuration, "SMTP_HOST"),
+                int.Parse(GetRequired(configuration, "SMTP_PORT"), CultureInfo.InvariantCulture),
+                GetRequired(configuration, "SMTP_FROM")));
+            services.AddTransient<INotificationSender, EmailNotificationSender>();
+            queueName = "notifications-email";
+            addConsumer = bus => bus.AddConsumer<SendEmailNotificationConsumer>();
+        }
+        else
+        {
+            services.AddHttpClient<INotificationSender, PushNotificationSender>(client => client.BaseAddress = new Uri(
+                $"http://{GetRequired(configuration, "NTFY_HOST")}:{GetRequired(configuration, "NTFY_PORT")}/"));
+            queueName = "notifications-push";
+            addConsumer = bus => bus.AddConsumer<SendPushNotificationConsumer>();
+        }
+
+        services.AddMassTransit(bus =>
+        {
+            addConsumer(bus);
+
+            bus.UsingRabbitMq((context, rabbit) =>
+            {
+                ConfigureRabbitMqHost(rabbit, configuration);
+                rabbit.ReceiveEndpoint(queueName, endpoint =>
+                {
+                    endpoint.PrefetchCount = 1;
+                    endpoint.SetQueueArgument("x-max-priority", (int)MessagePriority.Max);
+                    endpoint.UseMessageRetry(retry => retry.Interval(
+                        NotificationRules.MaxDeliveryAttempts - 1,
+                        TimeSpan.FromSeconds(5)));
+                    endpoint.ConfigureConsumers(context);
+                });
+            });
+        });
 
         return services;
     }
@@ -96,6 +142,17 @@ public static class DependencyInjection
 
         return serviceProvider;
     }
+
+    private static void ConfigureRabbitMqHost(IRabbitMqBusFactoryConfigurator rabbit, IConfiguration configuration) =>
+        rabbit.Host(
+            GetRequired(configuration, "RABBITMQ_HOST"),
+            ushort.Parse(GetRequired(configuration, "RABBITMQ_PORT"), CultureInfo.InvariantCulture),
+            "/",
+            host =>
+            {
+                host.Username(GetRequired(configuration, "RABBITMQ_USER"));
+                host.Password(GetRequired(configuration, "RABBITMQ_PASSWORD"));
+            });
 
     private static string GetConnectionString(IConfiguration configuration) => new NpgsqlConnectionStringBuilder
     {

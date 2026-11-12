@@ -61,5 +61,7 @@ internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notif
 
         builder.Property<uint>("Version")
             .IsRowVersion();
+
+        builder.HasIndex(notification => new { notification.Status, notification.DeliverAt });
     }
 }

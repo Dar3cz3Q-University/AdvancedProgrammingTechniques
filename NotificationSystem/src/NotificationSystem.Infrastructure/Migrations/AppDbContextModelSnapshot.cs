@@ -248,6 +248,8 @@ namespace NotificationSystem.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Status", "DeliverAt");
+
                     b.ToTable("Notifications", (string)null);
                 });
 

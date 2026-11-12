@@ -144,33 +144,43 @@ public sealed class Notification : Entity<NotificationId>
         return Result.Success;
     }
 
-    public ErrorOr<Success> MarkSent(DateTimeOffset now)
+    public ErrorOr<Success> StartDeliveryAttempt()
     {
-        if (Status == NotificationStatus.Sent)
-        {
-            return Errors.Notification.AlreadySent;
-        }
+        var queued = EnsureQueued();
 
-        if (Status != NotificationStatus.Queued)
+        if (queued.IsError)
         {
-            return Errors.Notification.NotQueued(Status);
+            return queued.Errors;
         }
 
         Attempts++;
+
+        return Result.Success;
+    }
+
+    public ErrorOr<Success> MarkSent(DateTimeOffset now)
+    {
+        var queued = EnsureQueued();
+
+        if (queued.IsError)
+        {
+            return queued.Errors;
+        }
+
         SentAt = now.ToUniversalTime();
         Status = NotificationStatus.Sent;
 
         return Result.Success;
     }
 
-    public ErrorOr<Success> RecordFailedAttempt()
+    public ErrorOr<Success> MarkAttemptFailed()
     {
-        if (Status != NotificationStatus.Queued)
-        {
-            return Errors.Notification.NotQueued(Status);
-        }
+        var queued = EnsureQueued();
 
-        Attempts++;
+        if (queued.IsError)
+        {
+            return queued.Errors;
+        }
 
         if (Attempts >= NotificationRules.MaxDeliveryAttempts)
         {
@@ -179,4 +189,11 @@ public sealed class Notification : Entity<NotificationId>
 
         return Result.Success;
     }
+
+    private ErrorOr<Success> EnsureQueued() => Status switch
+    {
+        NotificationStatus.Queued => Result.Success,
+        NotificationStatus.Sent => Errors.Notification.AlreadySent,
+        _ => Errors.Notification.NotQueued(Status),
+    };
 }
