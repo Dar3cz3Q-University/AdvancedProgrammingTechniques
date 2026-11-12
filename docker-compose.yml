@@ -1,6 +1,7 @@
 name: advancedprogrammingtechniques
 
 include:
+  - path: docker-compose.observability.yml
   - path:
       - AdvancedApp/docker-compose.yml
       - AdvancedApp/docker-compose.app.yml

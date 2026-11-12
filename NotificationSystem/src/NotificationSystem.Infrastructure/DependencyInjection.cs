@@ -19,6 +19,7 @@ using NotificationSystem.Infrastructure.Persistence;
 using NotificationSystem.Infrastructure.Persistence.Repositories;
 using NotificationSystem.Infrastructure.Scheduling;
 using Npgsql;
+using OpenTelemetry.Trace;
 using Shared.Application.Persistence;
 
 namespace NotificationSystem.Infrastructure;
@@ -55,6 +56,7 @@ public static class DependencyInjection
             .UseRecommendedSerializerSettings()
             .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString)));
         services.AddHangfireServer();
+        services.AddOpenTelemetry().WithTracing(tracing => tracing.AddHangfireInstrumentation());
         services.AddScoped<INotificationScheduler, HangfireNotificationScheduler>();
 
         return services;

@@ -4,11 +4,13 @@ using NotificationSystem.Api.Common.Mapping;
 using NotificationSystem.Application;
 using NotificationSystem.Infrastructure;
 using Shared.Api;
+using Shared.Observability;
 
 Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddObservability("notificationsystem-api");
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScheduling(builder.Configuration);

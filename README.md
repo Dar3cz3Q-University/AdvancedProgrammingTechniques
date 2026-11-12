@@ -12,5 +12,12 @@ docker compose up -d --build
 
 - AdvancedApp: http://localhost:8081
 - NotificationSystem: http://localhost:8082
+- Aspire Dashboard (logi, ślady, metryki): http://localhost:18888
+
+Przy pracy lokalnej dashboard uruchamia się osobno:
+
+```sh
+docker compose -f docker-compose.observability.yml up -d
+```
 
 Swagger i panel Hangfire są dostępne po ustawieniu `APP_ENVIRONMENT=Development` w pliku `deploy.env`.

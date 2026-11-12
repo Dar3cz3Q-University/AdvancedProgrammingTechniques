@@ -24,5 +24,6 @@
     <Project Path="Shared/src/Shared.Api/Shared.Api.csproj" />
     <Project Path="Shared/src/Shared.Application/Shared.Application.csproj" />
     <Project Path="Shared/src/Shared.Domain/Shared.Domain.csproj" />
+    <Project Path="Shared/src/Shared.Observability/Shared.Observability.csproj" />
   </Folder>
 </Solution>

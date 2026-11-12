@@ -27,6 +27,7 @@ services:
     environment:
       <<: [*postgres, *rabbitmq]
       ASPNETCORE_ENVIRONMENT: ${APP_ENVIRONMENT:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
     ports:
       - "127.0.0.1:${API_PORT:?}:8080"
     depends_on:
@@ -40,6 +41,7 @@ services:
     environment:
       <<: [*postgres, *rabbitmq]
       DOTNET_ENVIRONMENT: ${APP_ENVIRONMENT:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       NOTIFICATION_CHANNEL: Email
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
@@ -57,6 +59,7 @@ services:
     environment:
       <<: [*postgres, *rabbitmq]
       DOTNET_ENVIRONMENT: ${APP_ENVIRONMENT:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
       NOTIFICATION_CHANNEL: Push
       NTFY_HOST: ntfy
       NTFY_PORT: 80

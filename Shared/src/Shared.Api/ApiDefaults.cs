@@ -2,6 +2,8 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 using Shared.Api.ErrorHandling;
 
 namespace Shared.Api;
@@ -25,6 +27,9 @@ public static class ApiDefaults
                 options.SubstituteApiVersionInUrl = true;
             })
             .AddOpenApi();
+        services.AddOpenTelemetry()
+            .WithTracing(tracing => tracing.AddAspNetCoreInstrumentation())
+            .WithMetrics(metrics => metrics.AddAspNetCoreInstrumentation());
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
 

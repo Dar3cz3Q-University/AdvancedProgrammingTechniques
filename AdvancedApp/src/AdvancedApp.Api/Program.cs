@@ -3,11 +3,13 @@ using AdvancedApp.Application;
 using AdvancedApp.Infrastructure;
 using DotNetEnv;
 using Shared.Api;
+using Shared.Observability;
 
 Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddObservability("advancedapp-api");
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddMappings();
