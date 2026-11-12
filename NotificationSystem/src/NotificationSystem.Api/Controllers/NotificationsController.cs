@@ -48,12 +48,14 @@ public sealed class NotificationsController(ISender sender, IMapper mapper) : Ap
     }
 
     [HttpPost("{id:guid}/send-now")]
-    [ProducesResponseType<NotificationResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<NotificationResponse>(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> SendNow(Guid id, CancellationToken cancellationToken)
     {
         var notification = await sender.Send(new SendNotificationNowCommand(id), cancellationToken);
 
-        return notification.Match(value => Ok(mapper.Map<NotificationResponse>(value)), Problem);
+        return notification.Match(
+            value => AcceptedAtAction(nameof(GetById), new { id = value.Id.Value }, mapper.Map<NotificationResponse>(value)),
+            Problem);
     }
 
     [HttpPost("{id:guid}/cancel")]

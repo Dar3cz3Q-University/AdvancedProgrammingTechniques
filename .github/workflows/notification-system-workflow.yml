@@ -1,0 +1,61 @@
+name: Notification System Workflow
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - NotificationSystem/**
+      - Shared/**
+      - .editorconfig
+      - .dockerignore
+      - Directory.Build.props
+      - global.json
+      - .github/workflows/notification-system-workflow.yml
+  pull_request:
+    branches: [master]
+    paths:
+      - NotificationSystem/**
+      - Shared/**
+      - .editorconfig
+      - .dockerignore
+      - Directory.Build.props
+      - global.json
+      - .github/workflows/notification-system-workflow.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: NotificationSystem
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build API
+        run: dotnet build src/NotificationSystem.Api --configuration Release
+
+      - name: Build Worker
+        run: dotnet build src/NotificationSystem.Worker --configuration Release
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build API image
+        run: docker build --file NotificationSystem/src/NotificationSystem.Api/Dockerfile .
+
+      - name: Build Worker image
+        run: docker build --file NotificationSystem/src/NotificationSystem.Worker/Dockerfile .

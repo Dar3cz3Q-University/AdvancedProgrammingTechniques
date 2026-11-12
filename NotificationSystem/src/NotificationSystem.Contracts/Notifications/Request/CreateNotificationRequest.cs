@@ -8,4 +8,4 @@ public sealed record CreateNotificationRequest(
     [Required] string Content,
     [Required] string TimeZone,
     [Required] string Priority,
-    [Required] DateTimeOffset? ScheduledAt);
+    [Required] DateTime? ScheduledAt);

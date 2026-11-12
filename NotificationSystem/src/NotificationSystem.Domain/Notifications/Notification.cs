@@ -58,7 +58,7 @@ public sealed class Notification : Entity<NotificationId>
         string content,
         string timeZoneId,
         string priority,
-        DateTimeOffset scheduledAt,
+        DateTime scheduledAt,
         QuietHours quietHours,
         DateTimeOffset now)
     {
@@ -88,12 +88,23 @@ public sealed class Notification : Entity<NotificationId>
             errors.Add(Errors.Notification.UnknownPriority);
         }
 
+        var scheduledAtUtc = default(DateTimeOffset);
+
+        if (!NotificationRules.IsLocalTime(scheduledAt))
+        {
+            errors.Add(Errors.Notification.ScheduledAtWithOffset);
+        }
+        else if (timeZone is not null && !NotificationRules.TryConvertToUtc(scheduledAt, timeZone, out scheduledAtUtc))
+        {
+            errors.Add(Errors.Notification.ScheduledAtDoesNotExist);
+        }
+
         if (errors.Count != 0 || timeZone is null)
         {
             return errors;
         }
 
-        var earliest = scheduledAt > now ? scheduledAt : now;
+        var earliest = scheduledAtUtc > now ? scheduledAtUtc : now;
         var deliverAt = quietHours.NextAllowedMoment(earliest, timeZone);
 
         return new Notification(
@@ -103,7 +114,7 @@ public sealed class Notification : Entity<NotificationId>
             content,
             timeZoneId,
             parsedPriority,
-            scheduledAt.ToUniversalTime(),
+            scheduledAtUtc,
             deliverAt.ToUniversalTime(),
             now.ToUniversalTime());
     }

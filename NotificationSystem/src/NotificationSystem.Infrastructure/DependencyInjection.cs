@@ -74,6 +74,7 @@ public static class DependencyInjection
             {
                 ConfigureRabbitMqHost(rabbit, configuration);
 
+                rabbit.DeployPublishTopology = true;
                 rabbit.Publish<SendEmailNotification>(publish =>
                     publish.BindQueue(publish.Exchange.ExchangeName, ChannelQueues.Email, ChannelQueues.Configure));
                 rabbit.Publish<SendPushNotification>(publish =>

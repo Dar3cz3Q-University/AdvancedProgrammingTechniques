@@ -10,4 +10,4 @@ public sealed record CreateNotificationCommand(
     string Content,
     string TimeZone,
     string Priority,
-    DateTimeOffset ScheduledAt) : IRequest<ErrorOr<Notification>>;
+    DateTime ScheduledAt) : IRequest<ErrorOr<Notification>>;

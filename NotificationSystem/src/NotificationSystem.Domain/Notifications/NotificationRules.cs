@@ -37,6 +37,26 @@ public static partial class NotificationRules
         return !string.IsNullOrWhiteSpace(timeZoneId) && TimeZoneInfo.TryFindSystemTimeZoneById(timeZoneId, out timeZone);
     }
 
+    public static bool IsLocalTime(DateTime time) => time.Kind == DateTimeKind.Unspecified;
+
+    public static bool TryConvertToUtc(DateTime localTime, TimeZoneInfo timeZone, out DateTimeOffset utcTime)
+    {
+        utcTime = default;
+
+        if (!IsLocalTime(localTime) || timeZone.IsInvalidTime(localTime))
+        {
+            return false;
+        }
+
+        // A time repeated by a clock change takes its first occurrence (the larger offset).
+        var offset = timeZone.IsAmbiguousTime(localTime)
+            ? timeZone.GetAmbiguousTimeOffsets(localTime).Max()
+            : timeZone.GetUtcOffset(localTime);
+        utcTime = new DateTimeOffset(localTime, offset).ToUniversalTime();
+
+        return true;
+    }
+
     private static bool TryParseName<TEnum>(string value, out TEnum parsed)
         where TEnum : struct, Enum
     {

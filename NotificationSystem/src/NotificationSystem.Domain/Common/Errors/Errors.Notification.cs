@@ -30,6 +30,14 @@ public static partial class Errors
             code: "TimeZone",
             description: "TimeZone must be a valid IANA time zone, e.g. Europe/Warsaw.");
 
+        public static Error ScheduledAtWithOffset => Error.Validation(
+            code: "ScheduledAt",
+            description: "ScheduledAt must be a local date and time of the recipient without an offset, e.g. 2026-11-12T13:45:00.");
+
+        public static Error ScheduledAtDoesNotExist => Error.Validation(
+            code: "ScheduledAt",
+            description: "ScheduledAt does not exist in the recipient's time zone because of a clock change.");
+
         public static Error ConcurrentModification => Error.Conflict(
             code: "Notification.ConcurrentModification",
             description: "Notification was changed by another operation. Reload it and try again.");

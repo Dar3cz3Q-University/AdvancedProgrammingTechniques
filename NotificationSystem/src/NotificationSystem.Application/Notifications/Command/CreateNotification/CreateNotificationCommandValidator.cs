@@ -33,5 +33,18 @@ public sealed class CreateNotificationCommandValidator : AbstractValidator<Creat
         RuleFor(command => command.Priority)
             .Must(priority => NotificationRules.TryParsePriority(priority, out _))
             .WithMessage(Errors.Notification.UnknownPriority.Description);
+
+        RuleFor(command => command.ScheduledAt)
+            .Must(NotificationRules.IsLocalTime)
+            .WithMessage(Errors.Notification.ScheduledAtWithOffset.Description)
+            .Custom((scheduledAt, context) =>
+            {
+                if (NotificationRules.IsLocalTime(scheduledAt)
+                    && NotificationRules.TryFindTimeZone(context.InstanceToValidate.TimeZone, out var timeZone)
+                    && !NotificationRules.TryConvertToUtc(scheduledAt, timeZone, out _))
+                {
+                    context.AddFailure(Errors.Notification.ScheduledAtDoesNotExist.Description);
+                }
+            });
     }
 }
