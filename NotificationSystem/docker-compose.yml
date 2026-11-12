@@ -9,7 +9,7 @@ services:
     ports:
       - "127.0.0.1:${POSTGRES_PORT:?}:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql
+      - notificationsystem-postgres-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -69,11 +69,11 @@ services:
       retries: 10
 
 volumes:
-  postgres-data:
-    name: notificationsystem_postgres-data
+  notificationsystem-postgres-data:
+    name: notificationsystem-${ENVIRONMENT_NAME:?}-postgres-data
   rabbitmq-data:
-    name: notificationsystem_rabbitmq-data
+    name: notificationsystem-${ENVIRONMENT_NAME:?}-rabbitmq-data
   mailpit-data:
-    name: notificationsystem_mailpit-data
+    name: notificationsystem-${ENVIRONMENT_NAME:?}-mailpit-data
   ntfy-cache:
-    name: notificationsystem_ntfy-cache
+    name: notificationsystem-${ENVIRONMENT_NAME:?}-ntfy-cache

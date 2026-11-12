@@ -13,4 +13,4 @@ docker compose up -d --build
 - AdvancedApp: http://localhost:8081
 - NotificationSystem: http://localhost:8082
 
-Swagger i panel Hangfire są dostępne po ustawieniu `APP_ENVIRONMENT=Development` w plikach `.env`.
+Swagger i panel Hangfire są dostępne po ustawieniu `APP_ENVIRONMENT=Development` w pliku `deploy.env`.

@@ -19,4 +19,4 @@ services:
 
 volumes:
   postgres-data:
-    name: advancedapp_postgres-data
+    name: advancedapp-${ENVIRONMENT_NAME:?}-postgres-data

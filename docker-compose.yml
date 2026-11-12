@@ -4,8 +4,12 @@ include:
   - path:
       - AdvancedApp/docker-compose.yml
       - AdvancedApp/docker-compose.app.yml
-    env_file: AdvancedApp/.env
+    env_file:
+      - AdvancedApp/.env
+      - deploy.env
   - path:
       - NotificationSystem/docker-compose.yml
       - NotificationSystem/docker-compose.app.yml
-    env_file: NotificationSystem/.env
+    env_file:
+      - NotificationSystem/.env
+      - deploy.env
