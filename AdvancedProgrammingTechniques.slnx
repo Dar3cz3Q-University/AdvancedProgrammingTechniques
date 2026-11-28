@@ -19,6 +19,9 @@
     <Project Path="NotificationSystem/src/NotificationSystem.Infrastructure/NotificationSystem.Infrastructure.csproj" />
     <Project Path="NotificationSystem/src/NotificationSystem.Worker/NotificationSystem.Worker.csproj" />
   </Folder>
+  <Folder Name="/NotificationSystem/tests/">
+    <Project Path="NotificationSystem/tests/NotificationSystem.Api.IntegrationTests/NotificationSystem.Api.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/Shared/" />
   <Folder Name="/Shared/src/">
     <Project Path="Shared/src/Shared.Api/Shared.Api.csproj" />
