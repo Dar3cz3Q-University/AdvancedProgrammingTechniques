@@ -21,6 +21,7 @@
   </Folder>
   <Folder Name="/NotificationSystem/tests/">
     <Project Path="NotificationSystem/tests/NotificationSystem.Api.IntegrationTests/NotificationSystem.Api.IntegrationTests.csproj" />
+    <Project Path="NotificationSystem/tests/NotificationSystem.Domain.UnitTests/NotificationSystem.Domain.UnitTests.csproj" />
   </Folder>
   <Folder Name="/Shared/" />
   <Folder Name="/Shared/src/">

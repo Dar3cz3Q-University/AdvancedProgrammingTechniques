@@ -50,9 +50,14 @@ jobs:
         run: dotnet build src/NotificationSystem.Worker --configuration Release
 
       - name: Build Tests
-        run: dotnet build tests/NotificationSystem.Api.IntegrationTests --configuration Release
+        run: |
+          dotnet build tests/NotificationSystem.Domain.UnitTests --configuration Release
+          dotnet build tests/NotificationSystem.Api.IntegrationTests --configuration Release
 
-      - name: Test
+      - name: Unit Tests
+        run: dotnet test --project tests/NotificationSystem.Domain.UnitTests --configuration Release --no-build
+
+      - name: Integration Tests
         run: dotnet test --project tests/NotificationSystem.Api.IntegrationTests --configuration Release --no-build
 
   docker:

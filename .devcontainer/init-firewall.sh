@@ -114,6 +114,7 @@ for domain in \
     "builds.dotnet.microsoft.com" \
     "marketplace.visualstudio.com" \
     "vscode.blob.core.windows.net" \
+    "masstransit.massient.com" \
     "update.code.visualstudio.com"; do
     add_domain "$domain" 0
 done
