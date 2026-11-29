@@ -28,7 +28,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -45,6 +45,12 @@ jobs:
 
       - name: Build API
         run: dotnet build src/ShoppingCart.Api --configuration Release
+
+      - name: Build Tests
+        run: dotnet build tests/ShoppingCart.Domain.UnitTests --configuration Release
+
+      - name: Unit Tests
+        run: dotnet test --project tests/ShoppingCart.Domain.UnitTests --configuration Release --no-build
 
   docker:
     uses: ./.github/workflows/docker-build.yml
