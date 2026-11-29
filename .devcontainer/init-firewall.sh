@@ -150,7 +150,7 @@ iptables -A OUTPUT -m set --match-set allowed-domains dst -j ACCEPT
 # RabbitMQ management UI (15672), Mailpit SMTP (1025), ntfy (8090) and OpenTelemetry OTLP (4317)
 DOCKER_HOST_IP=$(getent ahostsv4 host.docker.internal | awk 'NR==1 {print $1}' || true)
 if [ -n "$DOCKER_HOST_IP" ]; then
-    for port in 5432 5433 5672 15672 1025 8090 4317; do
+    for port in 5432 5433 5434 5672 15672 1025 8090 4317; do
         echo "Allowing port $port on Docker host $DOCKER_HOST_IP"
         iptables -A OUTPUT -d "$DOCKER_HOST_IP" -p tcp --dport "$port" -j ACCEPT
     done

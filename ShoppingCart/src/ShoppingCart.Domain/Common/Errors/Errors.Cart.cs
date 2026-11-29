@@ -15,6 +15,18 @@ public static partial class Errors
             code: "Cart.ItemNotFound",
             description: "The product is not in the cart.");
 
+        public static Error AlreadyOpen => Error.Conflict(
+            code: "Cart.AlreadyOpen",
+            description: "The user already has an open cart.");
+
+        public static Error ProductNotFound => Error.NotFound(
+            code: "Cart.ProductNotFound",
+            description: "Product was not found.");
+
+        public static Error ProductOutOfStock => Error.Conflict(
+            code: "Cart.ProductOutOfStock",
+            description: "There are no more pieces of the product available.");
+
         public static Error Empty => Error.Conflict(
             code: "Cart.Empty",
             description: "An empty cart cannot be checked out.");

@@ -12,6 +12,8 @@ Skopiuj szablon zmiennych i uzupełnij `POSTGRES_PASSWORD`:
 cp .env.dist .env
 ```
 
+`PRODUCTS_HOST` i `PRODUCTS_PORT` wskazują serwis produktów (AdvancedApp). Domyślnie jest to API AdvancedApp uruchomione w Dockerze na porcie 8081. W `docker compose up` z katalogu głównego koszyk łączy się z nim po nazwie usługi `advancedapp-api`.
+
 ## Baza danych
 
 PostgreSQL uruchamia się przez Docker Compose.

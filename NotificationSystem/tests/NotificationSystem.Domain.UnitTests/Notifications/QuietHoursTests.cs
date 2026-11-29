@@ -6,7 +6,7 @@ namespace NotificationSystem.Domain.UnitTests.Notifications;
 
 public sealed class QuietHoursTests
 {
-    private static readonly TimeZoneInfo Warsaw = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
+    private static readonly TimeZoneInfo _warsaw = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
 
     // Quiet hours 22:00-08:00; Europe/Warsaw is UTC+1 in winter and UTC+2 in summer.
     [Theory]
@@ -23,7 +23,7 @@ public sealed class QuietHoursTests
     {
         var moment = InWarsaw(warsawTime);
 
-        var allowed = NotificationRules.QuietHours.NextAllowedMoment(moment, Warsaw);
+        var allowed = NotificationRules.QuietHours.NextAllowedMoment(moment, _warsaw);
 
         allowed.Should().Be(Utc(expectedUtc));
     }
@@ -37,7 +37,7 @@ public sealed class QuietHoursTests
     {
         var quietHours = new QuietHours(new TimeOnly(13, 0), new TimeOnly(15, 0));
 
-        var allowed = quietHours.NextAllowedMoment(InWarsaw(warsawTime), Warsaw);
+        var allowed = quietHours.NextAllowedMoment(InWarsaw(warsawTime), _warsaw);
 
         allowed.Should().Be(Utc(expectedUtc));
     }
@@ -54,7 +54,7 @@ public sealed class QuietHoursTests
     {
         var local = DateTime.Parse(localTime, CultureInfo.InvariantCulture);
 
-        return new DateTimeOffset(local, Warsaw.GetUtcOffset(local));
+        return new DateTimeOffset(local, _warsaw.GetUtcOffset(local));
     }
 
     private static DateTimeOffset Utc(string utcTime) =>

@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - ShoppingCart/**
+      - AdvancedApp/src/AdvancedApp.Contracts/**
       - Shared/**
       - .editorconfig
       - .dockerignore
@@ -16,6 +17,7 @@ on:
     branches: [master]
     paths:
       - ShoppingCart/**
+      - AdvancedApp/src/AdvancedApp.Contracts/**
       - Shared/**
       - .editorconfig
       - .dockerignore

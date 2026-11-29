@@ -12,6 +12,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?}
       POSTGRES_USER: ${POSTGRES_USER:?}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      PRODUCTS_HOST: advancedapp-api
+      PRODUCTS_PORT: 8080
     ports:
       - "127.0.0.1:${API_PORT:?}:8080"
     depends_on:

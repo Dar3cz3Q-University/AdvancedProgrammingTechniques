@@ -17,7 +17,7 @@ namespace NotificationSystem.Api.IntegrationTests.Notifications;
 // The Hangfire server is off in the tests, so jobs stay in its storage, where they can be checked.
 public sealed class NotificationSchedulingTests(ApiFactory factory) : ApiTestBase(factory)
 {
-    private const int MaxJobs = 10_000;
+    private const int _maxJobs = 10_000;
 
     private IMonitoringApi Monitoring => Factory.Services.GetRequiredService<JobStorage>().GetMonitoringApi();
 
@@ -29,7 +29,7 @@ public sealed class NotificationSchedulingTests(ApiFactory factory) : ApiTestBas
     {
         var created = (await Notifications.CreateAsync(TestData.Notification())).Content!;
 
-        var scheduled = Monitoring.ScheduledJobs(0, MaxJobs)
+        var scheduled = Monitoring.ScheduledJobs(0, _maxJobs)
             .Where(job => IsDispatchOf(job.Value.Job, created.Id))
             .ToList();
 
@@ -44,7 +44,7 @@ public sealed class NotificationSchedulingTests(ApiFactory factory) : ApiTestBas
 
         await Notifications.SendNowAsync(created.Id);
 
-        Monitoring.EnqueuedJobs("default", 0, MaxJobs)
+        Monitoring.EnqueuedJobs("default", 0, _maxJobs)
             .Should().ContainSingle(job => IsDispatchOf(job.Value.Job, created.Id));
     }
 
@@ -69,7 +69,7 @@ public sealed class NotificationSchedulingTests(ApiFactory factory) : ApiTestBas
 
         await RunMissedDispatchAsync();
 
-        Monitoring.EnqueuedJobs("default", 0, MaxJobs)
+        Monitoring.EnqueuedJobs("default", 0, _maxJobs)
             .Should().ContainSingle(job => IsDispatchOf(job.Value.Job, created.Id));
     }
 
@@ -81,7 +81,7 @@ public sealed class NotificationSchedulingTests(ApiFactory factory) : ApiTestBas
 
         await RunMissedDispatchAsync();
 
-        Monitoring.EnqueuedJobs("default", 0, MaxJobs)
+        Monitoring.EnqueuedJobs("default", 0, _maxJobs)
             .Should().NotContain(job => IsDispatchOf(job.Value.Job, created.Id));
     }
 
@@ -94,7 +94,7 @@ public sealed class NotificationSchedulingTests(ApiFactory factory) : ApiTestBas
 
         await RunMissedDispatchAsync();
 
-        Monitoring.EnqueuedJobs("default", 0, MaxJobs)
+        Monitoring.EnqueuedJobs("default", 0, _maxJobs)
             .Should().NotContain(job => IsDispatchOf(job.Value.Job, created.Id));
     }
 

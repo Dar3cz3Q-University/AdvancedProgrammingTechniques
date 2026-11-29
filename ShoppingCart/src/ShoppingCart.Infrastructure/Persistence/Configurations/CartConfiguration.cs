@@ -65,7 +65,6 @@ internal sealed class CartConfiguration : IEntityTypeConfiguration<Cart>
             .HasField("_items")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        // A user has at most one open cart.
         builder.HasIndex(cart => cart.UserId)
             .IsUnique()
             .HasFilter($"\"Status\" = '{nameof(CartStatus.Open)}'");
