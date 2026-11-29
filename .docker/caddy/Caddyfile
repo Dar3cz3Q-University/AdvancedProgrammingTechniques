@@ -1,0 +1,30 @@
+# Every service is reachable by its own *.localhost name, which browsers and curl resolve to 127.0.0.1.
+# The http:// prefix keeps Caddy from issuing certificates and redirecting to HTTPS.
+
+http://products.localhost {
+	reverse_proxy productservice-api:8080
+}
+
+http://cart.localhost {
+	reverse_proxy shoppingcart-api:8080
+}
+
+http://notifications.localhost {
+	reverse_proxy notificationsystem-api:8080
+}
+
+http://dashboard.localhost {
+	reverse_proxy aspire-dashboard:18888
+}
+
+http://mail.localhost {
+	reverse_proxy mailpit:8025
+}
+
+http://ntfy.localhost {
+	reverse_proxy ntfy:80
+}
+
+http://rabbitmq.localhost {
+	reverse_proxy rabbitmq:15672
+}

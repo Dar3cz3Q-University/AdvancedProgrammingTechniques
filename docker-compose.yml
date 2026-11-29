@@ -2,6 +2,7 @@ name: advancedprogrammingtechniques
 
 include:
   - path: docker-compose.observability.yml
+  - path: docker-compose.proxy.yml
   - path:
       - ProductService/docker-compose.yml
       - ProductService/docker-compose.app.yml
