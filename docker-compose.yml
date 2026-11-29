@@ -14,3 +14,9 @@ include:
     env_file:
       - NotificationSystem/.env
       - deploy.env
+  - path:
+      - ShoppingCart/docker-compose.yml
+      - ShoppingCart/docker-compose.app.yml
+    env_file:
+      - ShoppingCart/.env
+      - deploy.env

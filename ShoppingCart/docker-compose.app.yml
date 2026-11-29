@@ -1,0 +1,19 @@
+services:
+  shoppingcart-api:
+    build:
+      context: ..
+      dockerfile: ShoppingCart/src/ShoppingCart.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${APP_ENVIRONMENT:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+      POSTGRES_HOST: shoppingcart-postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    ports:
+      - "127.0.0.1:${API_PORT:?}:8080"
+    depends_on:
+      shoppingcart-postgres:
+        condition: service_healthy

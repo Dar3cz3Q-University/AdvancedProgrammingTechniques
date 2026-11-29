@@ -7,11 +7,13 @@ Projekty z laboratoriów z zaawansowanych technik programowania. Każda aplikacj
 ```sh
 cp AdvancedApp/.env.dist AdvancedApp/.env                  # uzupełnij hasła
 cp NotificationSystem/.env.dist NotificationSystem/.env    # uzupełnij hasła
+cp ShoppingCart/.env.dist ShoppingCart/.env                # uzupełnij hasła
 docker compose up -d --build
 ```
 
 - AdvancedApp: http://localhost:8081
 - NotificationSystem: http://localhost:8082
+- ShoppingCart: http://localhost:8083
 - Aspire Dashboard (logi, ślady, metryki): http://localhost:18888
 
 Przy pracy lokalnej dashboard uruchamia się osobno:

@@ -23,6 +23,14 @@
     <Project Path="NotificationSystem/tests/NotificationSystem.Api.IntegrationTests/NotificationSystem.Api.IntegrationTests.csproj" />
     <Project Path="NotificationSystem/tests/NotificationSystem.Domain.UnitTests/NotificationSystem.Domain.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/ShoppingCart/" />
+  <Folder Name="/ShoppingCart/src/">
+    <Project Path="ShoppingCart/src/ShoppingCart.Api/ShoppingCart.Api.csproj" />
+    <Project Path="ShoppingCart/src/ShoppingCart.Application/ShoppingCart.Application.csproj" />
+    <Project Path="ShoppingCart/src/ShoppingCart.Contracts/ShoppingCart.Contracts.csproj" />
+    <Project Path="ShoppingCart/src/ShoppingCart.Domain/ShoppingCart.Domain.csproj" />
+    <Project Path="ShoppingCart/src/ShoppingCart.Infrastructure/ShoppingCart.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/Shared/" />
   <Folder Name="/Shared/src/">
     <Project Path="Shared/src/Shared.Api/Shared.Api.csproj" />
