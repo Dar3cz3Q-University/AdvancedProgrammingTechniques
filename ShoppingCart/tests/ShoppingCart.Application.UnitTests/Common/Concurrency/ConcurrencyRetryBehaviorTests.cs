@@ -1,8 +1,8 @@
 using ErrorOr;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Application.Behaviors;
 using Shared.Application.Exceptions;
-using ShoppingCart.Application.Common.Concurrency;
 
 namespace ShoppingCart.Application.UnitTests.Common.Concurrency;
 
@@ -37,7 +37,7 @@ public sealed class ConcurrencyRetryBehaviorTests
 
         var result = await SendAsync(new RetriedCommand(), attempts);
 
-        result.FirstError.Code.Should().Be("Cart.ConcurrentModification");
+        result.FirstError.Code.Should().Be("General.ConcurrentModification");
         attempts.Scopes.Should().HaveCount(5);
     }
 

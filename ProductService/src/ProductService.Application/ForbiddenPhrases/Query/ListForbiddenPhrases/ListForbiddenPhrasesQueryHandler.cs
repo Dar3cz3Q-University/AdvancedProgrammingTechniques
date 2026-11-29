@@ -1,6 +1,6 @@
+using MediatR;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.ForbiddenPhrases;
-using MediatR;
 
 namespace ProductService.Application.ForbiddenPhrases.Query.ListForbiddenPhrases;
 

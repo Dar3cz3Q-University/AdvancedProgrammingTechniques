@@ -1,7 +1,7 @@
-using ProductService.Domain.Products;
-using ProductService.Domain.Products.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProductService.Domain.Products;
+using ProductService.Domain.Products.ValueObjects;
 
 namespace ProductService.Infrastructure.Persistence.Configurations;
 

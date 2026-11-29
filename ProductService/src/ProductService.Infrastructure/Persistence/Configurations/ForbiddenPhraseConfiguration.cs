@@ -1,7 +1,7 @@
-using ProductService.Domain.ForbiddenPhrases;
-using ProductService.Domain.ForbiddenPhrases.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProductService.Domain.ForbiddenPhrases;
+using ProductService.Domain.ForbiddenPhrases.ValueObjects;
 
 namespace ProductService.Infrastructure.Persistence.Configurations;
 

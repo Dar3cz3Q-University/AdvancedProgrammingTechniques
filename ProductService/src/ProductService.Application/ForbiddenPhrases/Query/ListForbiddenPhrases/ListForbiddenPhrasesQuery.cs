@@ -1,5 +1,5 @@
-using ProductService.Domain.ForbiddenPhrases;
 using MediatR;
+using ProductService.Domain.ForbiddenPhrases;
 
 namespace ProductService.Application.ForbiddenPhrases.Query.ListForbiddenPhrases;
 

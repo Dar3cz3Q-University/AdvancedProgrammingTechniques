@@ -1,8 +1,8 @@
+using ErrorOr;
+using MediatR;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.Products.ValueObjects;
-using ErrorOr;
-using MediatR;
 using Shared.Application.Persistence;
 
 namespace ProductService.Application.Products.Command.DeleteProduct;

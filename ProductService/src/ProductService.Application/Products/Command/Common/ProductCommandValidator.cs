@@ -1,7 +1,7 @@
+using FluentValidation;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.Products;
-using FluentValidation;
 
 namespace ProductService.Application.Products.Command.Common;
 

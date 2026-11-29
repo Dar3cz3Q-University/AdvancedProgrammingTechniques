@@ -1,6 +1,6 @@
+using FluentValidation;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.ForbiddenPhrases;
-using FluentValidation;
 
 namespace ProductService.Application.ForbiddenPhrases.Command.AddForbiddenPhrase;
 

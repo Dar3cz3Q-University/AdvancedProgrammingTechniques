@@ -19,6 +19,7 @@ public static class ApplicationDefaults
             configuration.RegisterServicesFromAssembly(assembly);
             configuration.TypeEvaluator = include;
             configuration.AddOpenBehavior(typeof(ValidationBehavior<,>));
+            configuration.AddOpenBehavior(typeof(ConcurrencyRetryBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly, filter: result => include(result.ValidatorType));
 

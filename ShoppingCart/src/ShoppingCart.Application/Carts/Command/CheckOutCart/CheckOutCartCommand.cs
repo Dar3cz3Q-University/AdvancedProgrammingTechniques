@@ -1,6 +1,6 @@
 using ErrorOr;
 using MediatR;
-using ShoppingCart.Application.Common.Concurrency;
+using Shared.Application.Behaviors;
 using ShoppingCart.Domain.Carts;
 
 namespace ShoppingCart.Application.Carts.Command.CheckOutCart;

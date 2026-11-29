@@ -1,8 +1,8 @@
 using System.Globalization;
-using ProductService.Domain.Products;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using ProductService.Domain.Products;
 
 namespace ProductService.Infrastructure.Persistence.Interceptors;
 
@@ -44,7 +44,8 @@ public sealed class ProductHistoryInterceptor : SaveChangesInterceptor
 
     private static IEnumerable<ProductHistoryEntry> CreateEntries(EntityEntry<Product> entry, DateTimeOffset changedAt)
     {
-        var properties = entry.Properties.Where(property => !property.Metadata.IsPrimaryKey());
+        var properties = entry.Properties.Where(property =>
+            !property.Metadata.IsPrimaryKey() && !property.Metadata.IsConcurrencyToken);
 
         return entry.State switch
         {

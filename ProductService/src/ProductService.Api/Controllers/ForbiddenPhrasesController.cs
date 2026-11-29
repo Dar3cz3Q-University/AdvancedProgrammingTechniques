@@ -1,13 +1,13 @@
+using Asp.Versioning;
+using MapsterMapper;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using ProductService.Application.ForbiddenPhrases.Command.AddForbiddenPhrase;
 using ProductService.Application.ForbiddenPhrases.Command.DeleteForbiddenPhrase;
 using ProductService.Application.ForbiddenPhrases.Query.GetForbiddenPhrase;
 using ProductService.Application.ForbiddenPhrases.Query.ListForbiddenPhrases;
 using ProductService.Contracts.ForbiddenPhrases.Request;
 using ProductService.Contracts.ForbiddenPhrases.Response;
-using Asp.Versioning;
-using MapsterMapper;
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
 using Shared.Api.Controllers;
 
 namespace ProductService.Api.Controllers;

@@ -1,7 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.Products;
 using ProductService.Domain.Products.ValueObjects;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProductService.Infrastructure.Persistence.Repositories;
 

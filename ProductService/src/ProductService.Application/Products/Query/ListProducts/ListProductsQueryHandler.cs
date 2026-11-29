@@ -1,6 +1,6 @@
+using MediatR;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.Products;
-using MediatR;
 
 namespace ProductService.Application.Products.Query.ListProducts;
 

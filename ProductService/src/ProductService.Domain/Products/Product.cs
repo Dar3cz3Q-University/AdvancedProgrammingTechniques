@@ -1,6 +1,6 @@
+using ErrorOr;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.Products.ValueObjects;
-using ErrorOr;
 using Shared.Domain.Models;
 
 namespace ProductService.Domain.Products;

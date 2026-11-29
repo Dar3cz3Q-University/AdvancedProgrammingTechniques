@@ -1,7 +1,7 @@
-using ProductService.Domain.Products;
-using ProductService.Domain.Products.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProductService.Domain.Products;
+using ProductService.Domain.Products.ValueObjects;
 
 namespace ProductService.Infrastructure.Persistence.Configurations;
 
@@ -33,6 +33,9 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         builder.Property(product => product.Quantity)
             .IsRequired();
+
+        builder.Property<uint>("Version")
+            .IsRowVersion();
 
         builder.HasIndex(product => product.Name)
             .IsUnique();

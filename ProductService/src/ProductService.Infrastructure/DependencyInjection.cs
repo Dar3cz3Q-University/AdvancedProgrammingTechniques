@@ -1,13 +1,13 @@
 using System.Globalization;
-using ProductService.Application.Common.Interfaces.Persistence;
-using ProductService.Infrastructure.Persistence;
-using ProductService.Infrastructure.Persistence.Interceptors;
-using ProductService.Infrastructure.Persistence.Repositories;
 using EntityFramework.Exceptions.PostgreSQL;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using ProductService.Application.Common.Interfaces.Persistence;
+using ProductService.Infrastructure.Persistence;
+using ProductService.Infrastructure.Persistence.Interceptors;
+using ProductService.Infrastructure.Persistence.Repositories;
 using Shared.Application.Persistence;
 
 namespace ProductService.Infrastructure;

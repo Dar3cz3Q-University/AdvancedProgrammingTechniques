@@ -1,7 +1,7 @@
-using ProductService.Domain.ForbiddenPhrases;
-using ProductService.Domain.Products;
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
+using ProductService.Domain.ForbiddenPhrases;
+using ProductService.Domain.Products;
 using Shared.Application.Exceptions;
 using Shared.Application.Persistence;
 
@@ -22,6 +22,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         try
         {
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConcurrencyConflictException("The record was changed by another operation.", exception);
         }
         catch (UniqueConstraintException exception)
         {

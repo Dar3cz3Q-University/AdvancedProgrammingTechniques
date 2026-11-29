@@ -1,7 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.ForbiddenPhrases;
 using ProductService.Domain.ForbiddenPhrases.ValueObjects;
-using Microsoft.EntityFrameworkCore;
 
 namespace ProductService.Infrastructure.Persistence.Repositories;
 

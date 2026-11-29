@@ -1,3 +1,7 @@
+using Asp.Versioning;
+using MapsterMapper;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
 using ProductService.Application.Products.Command.CreateProduct;
 using ProductService.Application.Products.Command.DeleteProduct;
 using ProductService.Application.Products.Command.UpdateProduct;
@@ -6,10 +10,6 @@ using ProductService.Application.Products.Query.GetProductHistory;
 using ProductService.Application.Products.Query.ListProducts;
 using ProductService.Contracts.Products.Request;
 using ProductService.Contracts.Products.Response;
-using Asp.Versioning;
-using MapsterMapper;
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
 using Shared.Api.Controllers;
 
 namespace ProductService.Api.Controllers;

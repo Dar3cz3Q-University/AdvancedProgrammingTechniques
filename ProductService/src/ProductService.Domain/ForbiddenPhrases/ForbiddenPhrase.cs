@@ -1,7 +1,7 @@
+using ErrorOr;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.ForbiddenPhrases.ValueObjects;
 using ProductService.Domain.Products;
-using ErrorOr;
 using Shared.Domain.Models;
 
 namespace ProductService.Domain.ForbiddenPhrases;

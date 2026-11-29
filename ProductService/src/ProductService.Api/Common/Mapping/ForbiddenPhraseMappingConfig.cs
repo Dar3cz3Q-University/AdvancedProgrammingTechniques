@@ -1,8 +1,8 @@
+using Mapster;
 using ProductService.Application.ForbiddenPhrases.Command.AddForbiddenPhrase;
 using ProductService.Contracts.ForbiddenPhrases.Request;
 using ProductService.Contracts.ForbiddenPhrases.Response;
 using ProductService.Domain.ForbiddenPhrases;
-using Mapster;
 
 namespace ProductService.Api.Common.Mapping;
 

@@ -1,7 +1,7 @@
-using ProductService.Application.Products.Command.Common;
-using ProductService.Domain.Products;
 using ErrorOr;
 using MediatR;
+using ProductService.Application.Products.Command.Common;
+using ProductService.Domain.Products;
 
 namespace ProductService.Application.Products.Command.UpdateProduct;
 

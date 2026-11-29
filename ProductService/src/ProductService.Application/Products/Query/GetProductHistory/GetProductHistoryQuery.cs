@@ -1,6 +1,6 @@
-using ProductService.Domain.Products;
 using ErrorOr;
 using MediatR;
+using ProductService.Domain.Products;
 
 namespace ProductService.Application.Products.Query.GetProductHistory;
 

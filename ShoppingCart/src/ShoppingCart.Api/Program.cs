@@ -1,7 +1,7 @@
 using DotNetEnv;
 using Shared.Api;
-using ShoppingCart.Api.Common.Mapping;
 using Shared.Observability;
+using ShoppingCart.Api.Common.Mapping;
 using ShoppingCart.Application;
 using ShoppingCart.Infrastructure;
 

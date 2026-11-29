@@ -1,6 +1,6 @@
-using ProductService.Domain.ForbiddenPhrases;
 using ErrorOr;
 using MediatR;
+using ProductService.Domain.ForbiddenPhrases;
 
 namespace ProductService.Application.ForbiddenPhrases.Command.AddForbiddenPhrase;
 

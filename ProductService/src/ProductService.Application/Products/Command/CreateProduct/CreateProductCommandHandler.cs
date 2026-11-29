@@ -1,8 +1,8 @@
+using ErrorOr;
+using MediatR;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.Products;
-using ErrorOr;
-using MediatR;
 using Shared.Application.Exceptions;
 using Shared.Application.Persistence;
 

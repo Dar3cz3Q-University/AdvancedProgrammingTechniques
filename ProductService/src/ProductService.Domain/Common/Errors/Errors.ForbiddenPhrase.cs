@@ -1,6 +1,6 @@
 using System.Globalization;
-using ProductService.Domain.Products;
 using ErrorOr;
+using ProductService.Domain.Products;
 
 namespace ProductService.Domain.Common.Errors;
 

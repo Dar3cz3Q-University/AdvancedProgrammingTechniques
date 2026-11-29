@@ -1,9 +1,9 @@
+using Mapster;
 using ProductService.Application.Products.Command.CreateProduct;
 using ProductService.Application.Products.Command.UpdateProduct;
 using ProductService.Contracts.Products.Request;
 using ProductService.Contracts.Products.Response;
 using ProductService.Domain.Products;
-using Mapster;
 
 namespace ProductService.Api.Common.Mapping;
 

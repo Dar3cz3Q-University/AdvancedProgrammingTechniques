@@ -1,9 +1,9 @@
+using ErrorOr;
+using MediatR;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.Products;
 using ProductService.Domain.Products.ValueObjects;
-using ErrorOr;
-using MediatR;
 
 namespace ProductService.Application.Products.Query.GetProduct;
 

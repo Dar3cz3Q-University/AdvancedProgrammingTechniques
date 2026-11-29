@@ -1,11 +1,12 @@
+using ErrorOr;
+using MediatR;
 using ProductService.Application.Common.Interfaces.Persistence;
 using ProductService.Domain.Common.Errors;
 using ProductService.Domain.Products;
 using ProductService.Domain.Products.ValueObjects;
-using ErrorOr;
-using MediatR;
 using Shared.Application.Exceptions;
 using Shared.Application.Persistence;
+using Shared.Domain.Errors;
 
 namespace ProductService.Application.Products.Command.UpdateProduct;
 
@@ -40,6 +41,11 @@ public sealed class UpdateProductCommandHandler(IProductRepository products, IUn
         catch (UniqueConstraintViolationException)
         {
             return Errors.Product.NameTaken(product.Name);
+        }
+        catch (ConcurrencyConflictException)
+        {
+            // Not retried: the update sets values the user saw, which could undo the concurrent change.
+            return CommonErrors.ConcurrentModification;
         }
 
         return product;

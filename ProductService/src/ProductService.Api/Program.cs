@@ -1,7 +1,7 @@
+using DotNetEnv;
 using ProductService.Api.Common.Mapping;
 using ProductService.Application;
 using ProductService.Infrastructure;
-using DotNetEnv;
 using Shared.Api;
 using Shared.Observability;
 

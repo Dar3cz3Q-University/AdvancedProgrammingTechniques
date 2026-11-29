@@ -27,10 +27,6 @@ public static partial class Errors
             code: "Cart.ProductOutOfStock",
             description: "There are no more pieces of the product available.");
 
-        public static Error ConcurrentModification => Error.Conflict(
-            code: "Cart.ConcurrentModification",
-            description: "The cart kept changing at the same time. Reload it and try again.");
-
         public static Error Empty => Error.Conflict(
             code: "Cart.Empty",
             description: "An empty cart cannot be checked out.");
