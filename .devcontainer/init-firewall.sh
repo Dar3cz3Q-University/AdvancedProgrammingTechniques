@@ -146,7 +146,7 @@ iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
 iptables -A OUTPUT -m set --match-set allowed-domains dst -j ACCEPT
 
 # Allow services published on the Docker host:
-# PostgreSQL for AdvancedApp (5432) and NotificationSystem (5433), RabbitMQ AMQP (5672),
+# PostgreSQL for ProductService (5432) and NotificationSystem (5433), RabbitMQ AMQP (5672),
 # RabbitMQ management UI (15672), Mailpit SMTP (1025), ntfy (8090) and OpenTelemetry OTLP (4317)
 DOCKER_HOST_IP=$(getent ahostsv4 host.docker.internal | awk 'NR==1 {print $1}' || true)
 if [ -n "$DOCKER_HOST_IP" ]; then

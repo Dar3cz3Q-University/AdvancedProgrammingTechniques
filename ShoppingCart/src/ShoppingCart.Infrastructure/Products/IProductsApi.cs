@@ -1,4 +1,4 @@
-using AdvancedApp.Contracts.Products.Response;
+using ProductService.Contracts.Products.Response;
 using Refit;
 
 namespace ShoppingCart.Infrastructure.Products;

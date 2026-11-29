@@ -1,14 +1,14 @@
 <Solution>
-  <Folder Name="/AdvancedApp/" />
-  <Folder Name="/AdvancedApp/src/">
-    <Project Path="AdvancedApp/src/AdvancedApp.Api/AdvancedApp.Api.csproj" />
-    <Project Path="AdvancedApp/src/AdvancedApp.Application/AdvancedApp.Application.csproj" />
-    <Project Path="AdvancedApp/src/AdvancedApp.Contracts/AdvancedApp.Contracts.csproj" />
-    <Project Path="AdvancedApp/src/AdvancedApp.Domain/AdvancedApp.Domain.csproj" />
-    <Project Path="AdvancedApp/src/AdvancedApp.Infrastructure/AdvancedApp.Infrastructure.csproj" />
+  <Folder Name="/ProductService/" />
+  <Folder Name="/ProductService/src/">
+    <Project Path="ProductService/src/ProductService.Api/ProductService.Api.csproj" />
+    <Project Path="ProductService/src/ProductService.Application/ProductService.Application.csproj" />
+    <Project Path="ProductService/src/ProductService.Contracts/ProductService.Contracts.csproj" />
+    <Project Path="ProductService/src/ProductService.Domain/ProductService.Domain.csproj" />
+    <Project Path="ProductService/src/ProductService.Infrastructure/ProductService.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/AdvancedApp/tests/">
-    <Project Path="AdvancedApp/tests/AdvancedApp.Api.IntegrationTests/AdvancedApp.Api.IntegrationTests.csproj" />
+  <Folder Name="/ProductService/tests/">
+    <Project Path="ProductService/tests/ProductService.Api.IntegrationTests/ProductService.Api.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/NotificationSystem/" />
   <Folder Name="/NotificationSystem/src/">

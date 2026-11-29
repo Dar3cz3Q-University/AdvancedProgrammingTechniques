@@ -1,6 +1,6 @@
 # ShoppingCart
 
-Laboratorium 3: serwis koszyka zakupowego. Produkty pobiera z serwisu produktów (AdvancedApp) przez HTTP.
+Laboratorium 3: serwis koszyka zakupowego. Produkty pobiera z serwisu produktów (ProductService) przez HTTP.
 
 Wszystkie polecenia poniżej uruchamiaj w katalogu `ShoppingCart`.
 
@@ -12,7 +12,7 @@ Skopiuj szablon zmiennych i uzupełnij `POSTGRES_PASSWORD`:
 cp .env.dist .env
 ```
 
-`PRODUCTS_HOST` i `PRODUCTS_PORT` wskazują serwis produktów (AdvancedApp). Domyślnie jest to API AdvancedApp uruchomione w Dockerze na porcie 8081. W `docker compose up` z katalogu głównego koszyk łączy się z nim po nazwie usługi `advancedapp-api`.
+`PRODUCTS_HOST` i `PRODUCTS_PORT` wskazują serwis produktów (ProductService). Domyślnie jest to API ProductService uruchomione w Dockerze na porcie 8081. W `docker compose up` z katalogu głównego koszyk łączy się z nim po nazwie usługi `productservice-api`.
 
 ## Baza danych
 
@@ -41,7 +41,7 @@ dotnet test --project tests/ShoppingCart.Domain.UnitTests
 dotnet test --project tests/ShoppingCart.Application.UnitTests
 ```
 
-Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL tworzy Testcontainers, a serwis produktów zastępuje serwer WireMock, więc AdvancedApp nie musi działać. Potrzebny jest działający Docker. W devcontainerze go nie ma, dlatego testy uruchamiaj na hoście albo w GitHub Actions.
+Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL tworzy Testcontainers, a serwis produktów zastępuje serwer WireMock, więc ProductService nie musi działać. Potrzebny jest działający Docker. W devcontainerze go nie ma, dlatego testy uruchamiaj na hoście albo w GitHub Actions.
 
 ```sh
 dotnet test --project tests/ShoppingCart.Api.IntegrationTests

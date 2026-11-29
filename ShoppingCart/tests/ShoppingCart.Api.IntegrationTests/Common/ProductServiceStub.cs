@@ -1,11 +1,11 @@
-using AdvancedApp.Contracts.Products.Response;
+using ProductService.Contracts.Products.Response;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
 
 namespace ShoppingCart.Api.IntegrationTests.Common;
 
-// Stands in for AdvancedApp's HTTP API; a product without a stub gets WireMock's default 404.
+// Stands in for ProductService's HTTP API; a product without a stub gets WireMock's default 404.
 public sealed class ProductServiceStub : IDisposable
 {
     private readonly WireMockServer _server = WireMockServer.Start();

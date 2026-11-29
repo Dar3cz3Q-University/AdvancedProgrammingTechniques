@@ -2,12 +2,12 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "build: AdvancedApp.Api",
+      "label": "build: ProductService.Api",
       "type": "process",
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/AdvancedApp/src/AdvancedApp.Api/AdvancedApp.Api.csproj",
+        "${workspaceFolder}/ProductService/src/ProductService.Api/ProductService.Api.csproj",
         "/property:GenerateFullPaths=true",
         "/consoleloggerparameters:NoSummary"
       ],

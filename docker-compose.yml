@@ -3,10 +3,10 @@ name: advancedprogrammingtechniques
 include:
   - path: docker-compose.observability.yml
   - path:
-      - AdvancedApp/docker-compose.yml
-      - AdvancedApp/docker-compose.app.yml
+      - ProductService/docker-compose.yml
+      - ProductService/docker-compose.app.yml
     env_file:
-      - AdvancedApp/.env
+      - ProductService/.env
       - deploy.env
   - path:
       - NotificationSystem/docker-compose.yml

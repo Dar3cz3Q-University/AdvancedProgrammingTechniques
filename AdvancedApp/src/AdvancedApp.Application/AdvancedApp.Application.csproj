@@ -1,8 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\AdvancedApp.Domain\AdvancedApp.Domain.csproj" />
-    <ProjectReference Include="..\..\..\Shared\src\Shared.Application\Shared.Application.csproj" />
-  </ItemGroup>
-
-</Project>
