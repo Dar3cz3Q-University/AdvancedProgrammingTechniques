@@ -49,10 +49,18 @@ jobs:
         run: dotnet build src/ShoppingCart.Api --configuration Release
 
       - name: Build Tests
-        run: dotnet build tests/ShoppingCart.Domain.UnitTests --configuration Release
+        run: |
+          dotnet build tests/ShoppingCart.Domain.UnitTests --configuration Release
+          dotnet build tests/ShoppingCart.Application.UnitTests --configuration Release
+          dotnet build tests/ShoppingCart.Api.IntegrationTests --configuration Release
 
       - name: Unit Tests
-        run: dotnet test --project tests/ShoppingCart.Domain.UnitTests --configuration Release --no-build
+        run: |
+          dotnet test --project tests/ShoppingCart.Domain.UnitTests --configuration Release --no-build
+          dotnet test --project tests/ShoppingCart.Application.UnitTests --configuration Release --no-build
+
+      - name: Integration Tests
+        run: dotnet test --project tests/ShoppingCart.Api.IntegrationTests --configuration Release --no-build
 
   docker:
     uses: ./.github/workflows/docker-build.yml

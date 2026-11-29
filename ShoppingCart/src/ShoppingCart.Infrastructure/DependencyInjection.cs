@@ -33,7 +33,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
         services.AddScoped<ICartRepository, CartRepository>();
 
-        services.AddRefitClient<IProductsApi>()
+        services.AddRefitGeneratedClient<IProductsApi>()
             .ConfigureHttpClient(client => client.BaseAddress = new Uri(
                 $"http://{GetRequired(configuration, "PRODUCTS_HOST")}:{GetRequired(configuration, "PRODUCTS_PORT")}/"));
         services.AddScoped<IProductCatalog, ProductCatalog>();

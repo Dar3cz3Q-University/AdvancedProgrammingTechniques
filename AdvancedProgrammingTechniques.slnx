@@ -32,6 +32,8 @@
     <Project Path="ShoppingCart/src/ShoppingCart.Infrastructure/ShoppingCart.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/ShoppingCart/tests/">
+    <Project Path="ShoppingCart/tests/ShoppingCart.Api.IntegrationTests/ShoppingCart.Api.IntegrationTests.csproj" />
+    <Project Path="ShoppingCart/tests/ShoppingCart.Application.UnitTests/ShoppingCart.Application.UnitTests.csproj" />
     <Project Path="ShoppingCart/tests/ShoppingCart.Domain.UnitTests/ShoppingCart.Domain.UnitTests.csproj" />
   </Folder>
   <Folder Name="/Shared/" />

@@ -31,3 +31,18 @@ dotnet tool restore
 dotnet ef migrations add <Nazwa> --project src/ShoppingCart.Infrastructure --startup-project src/ShoppingCart.Api
 dotnet ef database update --project src/ShoppingCart.Infrastructure --startup-project src/ShoppingCart.Api
 ```
+
+## Testy
+
+Testy jednostkowe domeny i warstwy aplikacji nie potrzebują żadnej infrastruktury:
+
+```sh
+dotnet test --project tests/ShoppingCart.Domain.UnitTests
+dotnet test --project tests/ShoppingCart.Application.UnitTests
+```
+
+Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL tworzy Testcontainers, a serwis produktów zastępuje serwer WireMock, więc AdvancedApp nie musi działać. Potrzebny jest działający Docker. W devcontainerze go nie ma, dlatego testy uruchamiaj na hoście albo w GitHub Actions.
+
+```sh
+dotnet test --project tests/ShoppingCart.Api.IntegrationTests
+```

@@ -18,6 +18,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         {
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConcurrencyConflictException("The record was changed by another operation.", exception);
+        }
         catch (UniqueConstraintException exception)
         {
             throw new UniqueConstraintViolationException("A unique constraint was violated.", exception);
