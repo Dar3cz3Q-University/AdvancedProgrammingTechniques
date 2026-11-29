@@ -49,6 +49,10 @@ public static partial class Errors
             code: "Name",
             description: $"Name contains the forbidden phrase '{phrase}'.");
 
+        public static Error OutOfStock => Error.Conflict(
+            code: "Product.OutOfStock",
+            description: "There are not enough pieces of the product in stock.");
+
         public static Error NameTaken(string name) => Error.Conflict(
             code: "Product.NameTaken",
             description: $"Product with name '{name}' already exists.");

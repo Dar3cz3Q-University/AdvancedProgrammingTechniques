@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(serviceProvider => serviceProvider.GetRequiredService<AppDbContext>());
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IForbiddenPhraseRepository, ForbiddenPhraseRepository>();
+        services.AddScoped<IReservationRepository, ReservationRepository>();
 
         return services;
     }

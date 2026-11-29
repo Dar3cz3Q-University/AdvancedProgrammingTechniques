@@ -13,6 +13,11 @@ internal sealed class ProductRepository(AppDbContext context) : IProductReposito
     public Task<Product?> GetByIdAsync(ProductId id, CancellationToken cancellationToken) =>
         context.Products.FirstOrDefaultAsync(product => product.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<Product>> ListByIdsAsync(
+        IReadOnlyCollection<ProductId> ids,
+        CancellationToken cancellationToken) =>
+        await context.Products.Where(product => ids.Contains(product.Id)).ToListAsync(cancellationToken);
+
     public Task<bool> IsNameTakenAsync(string name, ProductId excludedProductId, CancellationToken cancellationToken) =>
         context.Products.AnyAsync(
             product => product.Name == name && product.Id != excludedProductId,

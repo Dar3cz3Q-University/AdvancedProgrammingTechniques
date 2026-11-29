@@ -9,6 +9,8 @@ public interface IProductRepository
 
     Task<Product?> GetByIdAsync(ProductId id, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<ProductId> ids, CancellationToken cancellationToken);
+
     Task<bool> IsNameTakenAsync(string name, ProductId excludedProductId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ProductHistoryEntry>> ListHistoryAsync(ProductId productId, CancellationToken cancellationToken);

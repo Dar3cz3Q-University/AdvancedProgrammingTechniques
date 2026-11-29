@@ -44,12 +44,19 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore tests/ProductService.Api.IntegrationTests
+        run: |
+          dotnet restore tests/ProductService.Domain.UnitTests
+          dotnet restore tests/ProductService.Api.IntegrationTests
 
       - name: Build
-        run: dotnet build tests/ProductService.Api.IntegrationTests --configuration Release --no-restore
+        run: |
+          dotnet build tests/ProductService.Domain.UnitTests --configuration Release --no-restore
+          dotnet build tests/ProductService.Api.IntegrationTests --configuration Release --no-restore
 
-      - name: Test
+      - name: Unit Tests
+        run: dotnet test --project tests/ProductService.Domain.UnitTests --configuration Release --no-build
+
+      - name: Integration Tests
         run: dotnet test --project tests/ProductService.Api.IntegrationTests --configuration Release --no-build
 
   docker:

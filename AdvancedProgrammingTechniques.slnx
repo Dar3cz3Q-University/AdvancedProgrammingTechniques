@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/ProductService/tests/">
     <Project Path="ProductService/tests/ProductService.Api.IntegrationTests/ProductService.Api.IntegrationTests.csproj" />
+    <Project Path="ProductService/tests/ProductService.Domain.UnitTests/ProductService.Domain.UnitTests.csproj" />
   </Folder>
   <Folder Name="/NotificationSystem/" />
   <Folder Name="/NotificationSystem/src/">

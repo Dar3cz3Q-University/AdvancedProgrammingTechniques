@@ -2,6 +2,8 @@
 
 Laboratorium 1: API do zarządzania produktami z dynamiczną listą fraz zabronionych i historią zmian.
 
+Laboratorium 3: rezerwacje produktów dla koszyka (`/api/v1/reservations`). Rezerwacja zdejmuje sztuki ze stanu (`Quantity`), zwolnienie je oddaje, a potwierdzenie przy zatwierdzeniu koszyka zostawia je zdjęte na stałe.
+
 Wszystkie polecenia poniżej uruchamiaj w katalogu `ProductService`.
 
 ## Konfiguracja
@@ -31,6 +33,12 @@ dotnet ef database update --project src/ProductService.Infrastructure --startup-
 ```
 
 ## Testy
+
+Testy jednostkowe domeny nie potrzebują żadnej infrastruktury:
+
+```sh
+dotnet test --project tests/ProductService.Domain.UnitTests
+```
 
 Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL dla testów tworzy Testcontainers, więc potrzebny jest działający Docker. W devcontainerze go nie ma, dlatego testy uruchamiaj na hoście albo w GitHub Actions.
 

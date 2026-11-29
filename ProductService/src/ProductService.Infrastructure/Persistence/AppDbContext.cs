@@ -2,6 +2,7 @@ using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
 using ProductService.Domain.ForbiddenPhrases;
 using ProductService.Domain.Products;
+using ProductService.Domain.Reservations;
 using Shared.Application.Exceptions;
 using Shared.Application.Persistence;
 
@@ -14,6 +15,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<ProductHistoryEntry> ProductHistory => Set<ProductHistoryEntry>();
 
     public DbSet<ForbiddenPhrase> ForbiddenPhrases => Set<ForbiddenPhrase>();
+
+    public DbSet<Reservation> Reservations => Set<Reservation>();
 
     public override async Task<int> SaveChangesAsync(
         bool acceptAllChangesOnSuccess,

@@ -53,6 +53,20 @@ public sealed class Product : Entity<ProductId>
         return Result.Success;
     }
 
+    public ErrorOr<Success> Reserve(int quantity)
+    {
+        if (quantity > Quantity)
+        {
+            return Errors.Product.OutOfStock;
+        }
+
+        Quantity -= quantity;
+
+        return Result.Success;
+    }
+
+    public void Release(int quantity) => Quantity += quantity;
+
     private static List<Error> Validate(
         string name,
         string category,
