@@ -12,6 +12,7 @@ namespace ShoppingCart.Application.Carts.Command.AddCartItem;
 public sealed class AddCartItemCommandHandler(
     ICartRepository carts,
     IProductCatalog catalog,
+    IProductReservations reservations,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : IRequestHandler<AddCartItemCommand, ErrorOr<Cart>>
 {
@@ -31,18 +32,19 @@ public sealed class AddCartItemCommandHandler(
             return Errors.Cart.ProductNotFound;
         }
 
-        var inCart = cart.Items.FirstOrDefault(item => item.ProductId == product.Id)?.Quantity ?? 0;
-
-        if (inCart >= product.Quantity)
-        {
-            return Errors.Cart.ProductOutOfStock;
-        }
-
-        var added = cart.AddItem(product.Id, product.Name, product.Price, timeProvider.GetUtcNow());
+        var added = cart.AddItem(product.Id, product.Name, product.Price, request.Quantity, timeProvider.GetUtcNow());
 
         if (added.IsError)
         {
             return added.Errors;
+        }
+
+        // Reserved only after the cart accepted the change, and saved only after the piece was reserved.
+        var reserved = await reservations.SetQuantityAsync(cart.Id, product.Id, cart.QuantityOf(product.Id), cancellationToken);
+
+        if (reserved.IsError)
+        {
+            return reserved.Errors;
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

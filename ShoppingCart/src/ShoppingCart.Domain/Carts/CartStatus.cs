@@ -4,4 +4,5 @@ public enum CartStatus
 {
     Open,
     CheckedOut,
+    Expired,
 }

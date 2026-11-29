@@ -1,6 +1,10 @@
 using System.Globalization;
+using Hangfire;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
@@ -42,5 +46,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         builder.UseSetting("PRODUCTS_HOST", "localhost");
         builder.UseSetting("PRODUCTS_PORT", ProductService.Port.ToString(CultureInfo.InvariantCulture));
+
+        // Without the Hangfire server, jobs are only stored, never run, so they can't change carts behind
+        // a test's back. Tests that need a job run it explicitly.
+        builder.ConfigureTestServices(services =>
+        {
+            var hangfireServer = services.Single(descriptor =>
+                descriptor.ServiceType == typeof(IHostedService)
+                && descriptor.ImplementationFactory?.Method.ReturnType == typeof(BackgroundJobServerHostedService));
+
+            services.Remove(hangfireServer);
+        });
     }
 }

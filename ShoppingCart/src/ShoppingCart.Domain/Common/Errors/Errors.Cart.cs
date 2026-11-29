@@ -15,6 +15,10 @@ public static partial class Errors
             code: "Cart.ItemNotFound",
             description: "The product is not in the cart.");
 
+        public static Error InvalidQuantity => Error.Validation(
+            code: "Quantity",
+            description: "Quantity must be at least 1.");
+
         public static Error AlreadyOpen => Error.Conflict(
             code: "Cart.AlreadyOpen",
             description: "The user already has an open cart.");
@@ -25,7 +29,11 @@ public static partial class Errors
 
         public static Error ProductOutOfStock => Error.Conflict(
             code: "Cart.ProductOutOfStock",
-            description: "There are no more pieces of the product available.");
+            description: "There are not enough pieces of the product in stock.");
+
+        public static Error StillActive => Error.Conflict(
+            code: "Cart.StillActive",
+            description: "The cart was changed recently and hasn't expired yet.");
 
         public static Error Empty => Error.Conflict(
             code: "Cart.Empty",

@@ -7,6 +7,8 @@ namespace ShoppingCart.Domain.Carts;
 
 public sealed class Cart : Entity<CartId>
 {
+    public static readonly TimeSpan InactivityTimeout = TimeSpan.FromMinutes(15);
+
     private readonly List<CartItem> _items = [];
 
     private Cart(CartId id, Guid userId, DateTimeOffset createdAt)
@@ -31,10 +33,12 @@ public sealed class Cart : Entity<CartId>
 
     public decimal Total => _items.Sum(item => item.Subtotal);
 
+    public int QuantityOf(Guid productId) => FindItem(productId)?.Quantity ?? 0;
+
     public static Cart Create(Guid userId, DateTimeOffset now) =>
         new(CartId.CreateUnique(), userId, now.ToUniversalTime());
 
-    public ErrorOr<Success> AddItem(Guid productId, string name, decimal unitPrice, DateTimeOffset now)
+    public ErrorOr<Success> AddItem(Guid productId, string name, decimal unitPrice, int quantity, DateTimeOffset now)
     {
         var open = EnsureOpen();
 
@@ -43,15 +47,20 @@ public sealed class Cart : Entity<CartId>
             return open.Errors;
         }
 
+        if (quantity < 1)
+        {
+            return Errors.Cart.InvalidQuantity;
+        }
+
         var item = FindItem(productId);
 
         if (item is null)
         {
-            _items.Add(new CartItem(productId, name, unitPrice));
+            _items.Add(new CartItem(productId, name, unitPrice, quantity));
         }
         else
         {
-            item.Increase();
+            item.Increase(quantity);
         }
 
         Touch(now);
@@ -103,6 +112,32 @@ public sealed class Cart : Entity<CartId>
 
         Status = CartStatus.CheckedOut;
         Touch(now);
+
+        return Result.Success;
+    }
+
+    // An expired cart can no longer be changed, so its reservation can be released and the cart deleted
+    // even if that takes several attempts.
+    public ErrorOr<Success> Expire(DateTimeOffset now)
+    {
+        if (Status == CartStatus.Expired)
+        {
+            return Result.Success;
+        }
+
+        var open = EnsureOpen();
+
+        if (open.IsError)
+        {
+            return open.Errors;
+        }
+
+        if (UpdatedAt > now - InactivityTimeout)
+        {
+            return Errors.Cart.StillActive;
+        }
+
+        Status = CartStatus.Expired;
 
         return Result.Success;
     }

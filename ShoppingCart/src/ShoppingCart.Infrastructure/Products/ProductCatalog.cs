@@ -22,6 +22,6 @@ internal sealed class ProductCatalog(IProductsApi productsApi) : IProductCatalog
 
         var product = response.Content!;
 
-        return new CatalogProduct(product.Id, product.Name, product.Price, product.Quantity);
+        return new CatalogProduct(product.Id, product.Name, product.Price);
     }
 }

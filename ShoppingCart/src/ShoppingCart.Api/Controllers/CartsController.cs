@@ -53,7 +53,7 @@ public sealed class CartsController(ISender sender, IMapper mapper) : ApiControl
         AddCartItemRequest request,
         CancellationToken cancellationToken)
     {
-        var cart = await sender.Send(new AddCartItemCommand(userId, id, request.ProductId!.Value), cancellationToken);
+        var cart = await sender.Send(new AddCartItemCommand(userId, id, request.ProductId!.Value, request.Quantity), cancellationToken);
 
         return cart.Match(value => Ok(mapper.Map<CartResponse>(value)), Problem);
     }

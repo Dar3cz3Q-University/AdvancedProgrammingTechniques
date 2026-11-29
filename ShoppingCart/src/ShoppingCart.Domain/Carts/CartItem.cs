@@ -2,12 +2,12 @@ namespace ShoppingCart.Domain.Carts;
 
 public sealed class CartItem
 {
-    internal CartItem(Guid productId, string name, decimal unitPrice)
+    internal CartItem(Guid productId, string name, decimal unitPrice, int quantity)
     {
         ProductId = productId;
         Name = name;
         UnitPrice = unitPrice;
-        Quantity = 1;
+        Quantity = quantity;
     }
 
     public Guid ProductId { get; private set; }
@@ -21,7 +21,7 @@ public sealed class CartItem
 
     public decimal Subtotal => UnitPrice * Quantity;
 
-    internal void Increase() => Quantity++;
+    internal void Increase(int quantity) => Quantity += quantity;
 
     internal void Decrease() => Quantity--;
 }

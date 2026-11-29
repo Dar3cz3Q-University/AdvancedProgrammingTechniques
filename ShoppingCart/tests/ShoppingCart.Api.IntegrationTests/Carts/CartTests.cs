@@ -120,16 +120,84 @@ public sealed class CartTests(ApiFactory factory) : ApiTestBase(factory)
     }
 
     [Fact]
-    public async Task AddItem_MorePiecesThanInStock_ReturnsConflict()
+    public async Task AddAndRemove_SetReservedQuantityOfProduct()
     {
         var cart = await CreateCartAsync();
-        var product = ProductService.AddProduct(quantity: 1);
-        await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id), UserId);
+        var product = ProductService.AddProduct();
 
-        var response = await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id), UserId);
+        await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id), UserId);
+        await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id), UserId);
+        await Carts.RemoveItemAsync(cart.Id, product.Id, UserId);
+        await Carts.RemoveItemAsync(cart.Id, product.Id, UserId);
+
+        ProductService.ReservedQuantities(cart.Id, product.Id).Should().Equal(1, 2, 1, 0);
+    }
+
+    [Fact]
+    public async Task AddItem_SeveralPieces_ReservesThemAtOnce()
+    {
+        var cart = await CreateCartAsync();
+        var product = ProductService.AddProduct(price: 10.00m);
+
+        await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id, Quantity: 3), UserId);
+        var response = await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id, Quantity: 2), UserId);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content!.Items.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Quantity = 5, Subtotal = 50.00m });
+        ProductService.ReservedQuantities(cart.Id, product.Id).Should().Equal(3, 5);
+    }
+
+    [Fact]
+    public async Task AddItem_QuantityBelowOne_ReturnsBadRequestWithoutReserving()
+    {
+        var cart = await CreateCartAsync();
+        var product = ProductService.AddProduct();
+
+        var response = await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id, Quantity: 0), UserId);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        ProblemResponse.From(response).Errors.Keys.Should().Equal("Quantity");
+        ProductService.ReservedQuantities(cart.Id, product.Id).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task AddItem_ProductOutOfStock_ReturnsConflictAndLeavesCartUnchanged()
+    {
+        var cart = await CreateCartAsync();
+
+        var response = await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(ProductService.AddOutOfStockProduct().Id), UserId);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         ProblemResponse.From(response).ErrorCode.Should().Be("Cart.ProductOutOfStock");
+        (await Carts.GetAsync(cart.Id, UserId)).Content!.Items.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task AddItem_ReservationFails_ReturnsServerErrorAndLeavesCartUnchanged()
+    {
+        var cart = await CreateCartAsync();
+
+        var response = await Carts.AddItemAsync(
+            cart.Id,
+            new AddCartItemRequest(ProductService.AddProductWithFailingReservations().Id),
+            UserId);
+
+        response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
+        (await Carts.GetAsync(cart.Id, UserId)).Content!.Items.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task RemoveItem_ProductDeletedFromCatalog_IsStillRemoved()
+    {
+        var cart = await CreateCartAsync();
+        var product = ProductService.AddProduct();
+        await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(product.Id), UserId);
+        ProductService.DeleteProduct(product.Id);
+
+        var response = await Carts.RemoveItemAsync(cart.Id, product.Id, UserId);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.Content!.Items.Should().BeEmpty();
     }
 
     [Fact]
@@ -144,7 +212,7 @@ public sealed class CartTests(ApiFactory factory) : ApiTestBase(factory)
     }
 
     [Fact]
-    public async Task CheckOut_CartWithItems_ReturnsCheckedOutCart()
+    public async Task CheckOut_CartWithItems_ConfirmsReservationAndReturnsCheckedOutCart()
     {
         var cart = await CreateCartAsync();
         await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(ProductService.AddProduct().Id), UserId);
@@ -154,6 +222,7 @@ public sealed class CartTests(ApiFactory factory) : ApiTestBase(factory)
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         response.Content!.Status.Should().Be("CheckedOut");
         (await Carts.GetAsync(cart.Id, UserId)).Content!.Status.Should().Be("CheckedOut");
+        ProductService.WasConfirmed(cart.Id).Should().BeTrue();
     }
 
     [Fact]
