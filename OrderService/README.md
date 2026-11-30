@@ -1,62 +1,62 @@
 # OrderService
 
-Laboratorium 3: serwis zamówień, czyli domena zamówień oddzielona od koszyka. Nie wywołuje koszyka i nie jest przez niego wywoływany. Jedynym połączeniem jest zdarzenie `CartCheckedOut`, które koszyk publikuje w RabbitMQ po zatwierdzeniu.
+Lab 3: the order service, i.e. the orders domain separated from the cart. It doesn't call the cart and isn't called by it. The only link is the `CartCheckedOut` event, which the cart publishes to RabbitMQ at checkout.
 
-Konsument `CartCheckedOutConsumer` odbiera zdarzenie z własnej, trwałej kolejki `order-service-cart-checked-out` i tworzy zamówienie z kopią pozycji koszyka (nazwa, cena, ilość). Zamówienie nie zależy więc od późniejszych zmian w koszyku ani w ProductService. Gdy OrderService nie działa, zdarzenia czekają w kolejce.
+The `CartCheckedOutConsumer` receives the event from its own durable queue, `order-service-cart-checked-out`, and creates an order with a copy of the cart's items (name, price, quantity). The order therefore doesn't depend on later changes in the cart or in ProductService. When OrderService is down, the events wait in the queue.
 
-Jeden koszyk to zawsze jedno zamówienie. Broker może dostarczyć tę samą wiadomość ponownie, więc zamówienie dla koszyka, który już ma zamówienie, nie jest tworzone drugi raz. Gdy dwie kopie są przetwarzane równocześnie, unikalny indeks na `CartId` odrzuca drugi zapis, a ponowione polecenie znajduje zamówienie z pierwszego.
+One cart always becomes exactly one order. The broker may deliver the same message again, so no second order is created for a cart that already has one. When two copies are processed at the same time, the unique index on `CartId` rejects the second insert, and the retried command finds the order created by the first.
 
-Po złożeniu zamówienia klient dostaje powiadomienie push przez NotificationSystem na topic ntfy równy swojemu `UserId`. Żeby je zobaczyć, zasubskrybuj topic, np. otwórz http://ntfy.localhost/{userId}. NotificationSystem wstrzymuje powiadomienia w ciszy nocnej (22:00–08:00), ale potwierdzenie zamówienia ma przyjść od razu, więc OrderService po utworzeniu powiadomienia wywołuje `send-now`.
+After an order is placed, the customer gets a push notification through NotificationSystem on the ntfy topic equal to their `UserId`. To see it, subscribe to the topic, e.g. open http://ntfy.localhost/{userId}. NotificationSystem holds notifications back during quiet hours (22:00–08:00), but an order confirmation should arrive right away, so OrderService calls `send-now` after creating the notification.
 
-Złożenie zamówienia i powiadomienie to dwa osobne kroki. Zamówienie zapamiętuje moment powiadomienia (`CustomerNotifiedAt`). Gdy NotificationSystem nie odpowiada, konsument zgłasza błąd i MassTransit ponawia wiadomość (5 razy co 5 sekund, potem kolejka `_error`). Przy ponowieniu zamówienie już istnieje, więc ponawiane jest tylko powiadomienie. Jeśli powiadomienie zostało wysłane, a nie udało się zapisać jego momentu, klient może dostać je dwa razy. To świadomy wybór: lepiej dwa razy niż wcale.
+Placing the order and notifying the customer are two separate steps. The order records when the customer was notified (`CustomerNotifiedAt`). When NotificationSystem doesn't respond, the consumer fails and MassTransit retries the message (5 times, 5 seconds apart, then the `_error` queue). On a retry the order already exists, so only the notification is retried. If the notification was sent but saving its timestamp failed, the customer may get it twice. This is a deliberate choice: twice is better than never.
 
-API (nagłówek `X-User-Id` jak w koszyku, każdy użytkownik widzi tylko swoje zamówienia):
+API (with the `X-User-Id` header, as in the cart; each user sees only their own orders):
 
-| Endpoint | Opis |
+| Endpoint | Description |
 |---|---|
-| `GET /api/v1/orders` | zamówienia użytkownika, od najnowszego |
-| `GET /api/v1/orders/{id}` | jedno zamówienie |
+| `GET /api/v1/orders` | the user's orders, newest first |
+| `GET /api/v1/orders/{id}` | a single order |
 
-Wszystkie polecenia poniżej uruchamiaj w katalogu `OrderService`.
+Run all commands below in the `OrderService` directory.
 
-## Konfiguracja
+## Configuration
 
-Skopiuj szablon zmiennych i uzupełnij `POSTGRES_PASSWORD`:
+Copy the variables template and fill in `POSTGRES_PASSWORD`:
 
 ```sh
 cp .env.dist .env
 ```
 
-`RABBITMQ_*` wskazują broker RabbitMQ współdzielony z NotificationSystem i koszykiem, więc `RABBITMQ_USER` i `RABBITMQ_PASSWORD` przepisz z `NotificationSystem/.env`. `NOTIFICATIONS_HOST` i `NOTIFICATIONS_PORT` wskazują API NotificationSystem (domyślnie w Dockerze na porcie 8082). W `docker compose up` z katalogu głównego OrderService łączy się z nim po nazwie usługi `notificationsystem-api`.
+`RABBITMQ_*` point to the RabbitMQ broker shared with NotificationSystem and the cart, so copy `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `NotificationSystem/.env`. `NOTIFICATIONS_HOST` and `NOTIFICATIONS_PORT` point to the NotificationSystem API (by default in Docker on port 8082). With `docker compose up` from the root directory, OrderService connects to it by the service name `notificationsystem-api`.
 
-## Baza danych
+## Database
 
-PostgreSQL uruchamia się przez Docker Compose.
+PostgreSQL runs with Docker Compose.
 
 ```sh
 docker compose up -d     # start
-docker compose down      # stop, dane zostają
-docker compose down -v   # stop i usunięcie danych
+docker compose down      # stop, data is kept
+docker compose down -v   # stop and delete data
 ```
 
-Migracje:
+Migrations:
 
 ```sh
 dotnet tool restore
-dotnet ef migrations add <Nazwa> --project src/OrderService.Infrastructure --startup-project src/OrderService.Api
+dotnet ef migrations add <Name> --project src/OrderService.Infrastructure --startup-project src/OrderService.Api
 dotnet ef database update --project src/OrderService.Infrastructure --startup-project src/OrderService.Api
 ```
 
-## Testy
+## Tests
 
-Testy jednostkowe domeny i warstwy aplikacji nie potrzebują żadnej infrastruktury. Przypadki użycia (złożenie zamówienia i powiadomienie klienta) są testowane z prostymi atrapami repozytorium, jednostki pracy i powiadomień.
+The domain and application unit tests need no infrastructure. The use cases (placing an order and notifying the customer) are tested with simple fakes of the repository, the unit of work and the notifications.
 
 ```sh
 dotnet test --project tests/OrderService.Domain.UnitTests
 dotnet test --project tests/OrderService.Application.UnitTests
 ```
 
-Testy integracyjne uruchamiają API w pamięci. PostgreSQL i RabbitMQ tworzy Testcontainers, a NotificationSystem zastępuje serwer WireMock. Testy publikują `CartCheckedOut` tak jak koszyk i sprawdzają zamówienia przez API, a powiadomienia przez żądania, które dotarły do WireMock. Potrzebny jest działający Docker, więc w devcontainerze testy nie zadziałają: uruchamiaj je na hoście albo w GitHub Actions.
+The integration tests run the API in memory. Testcontainers creates PostgreSQL and RabbitMQ, and a WireMock server stands in for NotificationSystem. The tests publish `CartCheckedOut` the way the cart does and check the orders through the API, and the notifications through the requests that reached WireMock. Docker must be running, so the tests won't work in the devcontainer: run them on the host or in GitHub Actions.
 
 ```sh
 dotnet test --project tests/OrderService.Api.IntegrationTests

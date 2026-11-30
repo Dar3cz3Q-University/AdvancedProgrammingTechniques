@@ -1,114 +1,114 @@
 # ShoppingCart
 
-Laboratorium 3: serwis koszyka zakupowego. Produkty pobiera z serwisu produktów (ProductService) przez HTTP.
+Lab 3: the shopping cart service. It gets products from the product service (ProductService) over HTTP.
 
-Dodanie produktu rezerwuje sztukę w ProductService, usunięcie ją zwalnia, a zatwierdzenie koszyka potwierdza rezerwację i publikuje w RabbitMQ zdarzenie `CartCheckedOut`, czyli żądanie zamówienia dla domeny zamówień. Koszyk niezmieniany przez 15 minut wygasa: job Hangfire uruchamiany co minutę zwalnia jego rezerwację i usuwa koszyk.
+Adding a product reserves a piece in ProductService, removing it releases the piece, and checking the cart out confirms the reservation and publishes a `CartCheckedOut` event to RabbitMQ, which is the order request for the orders domain. A cart left unchanged for 15 minutes expires: a Hangfire job that runs every minute releases its reservation and deletes the cart.
 
-Analiza, gdzie umieścić blokadę produktów, jest w sekcji [Blokada produktów](#blokada-produktów-domena-koszyka-czy-domena-produktów).
+The analysis of where the product lock belongs is in the [Product lock](#product-lock-cart-domain-or-product-domain) section.
 
-Wszystkie polecenia poniżej uruchamiaj w katalogu `ShoppingCart`.
+Run all commands below in the `ShoppingCart` directory.
 
-## Konfiguracja
+## Configuration
 
-Skopiuj szablon zmiennych i uzupełnij `POSTGRES_PASSWORD`:
+Copy the variables template and fill in `POSTGRES_PASSWORD`:
 
 ```sh
 cp .env.dist .env
 ```
 
-`PRODUCTS_HOST` i `PRODUCTS_PORT` wskazują serwis produktów (ProductService). Domyślnie jest to API ProductService uruchomione w Dockerze na porcie 8081. W `docker compose up` z katalogu głównego koszyk łączy się z nim po nazwie usługi `productservice-api`.
+`PRODUCTS_HOST` and `PRODUCTS_PORT` point to the product service (ProductService). By default this is the ProductService API running in Docker on port 8081. With `docker compose up` from the root directory, the cart connects to it by the service name `productservice-api`.
 
-`RABBITMQ_*` wskazują broker RabbitMQ współdzielony z NotificationSystem, więc `RABBITMQ_USER` i `RABBITMQ_PASSWORD` przepisz z `NotificationSystem/.env`. Broker uruchamia się razem z NotificationSystem.
+`RABBITMQ_*` point to the RabbitMQ broker shared with NotificationSystem, so copy `RABBITMQ_USER` and `RABBITMQ_PASSWORD` from `NotificationSystem/.env`. The broker starts together with NotificationSystem.
 
-Zdarzenie `CartCheckedOut` trafia najpierw do tabeli outboxa w bazie koszyka, w tej samej transakcji co zatwierdzenie koszyka, a MassTransit wysyła je do RabbitMQ dopiero po zapisie. Dzięki temu zatwierdzony koszyk zawsze ma swoje żądanie zamówienia, także gdy broker chwilowo nie działa.
+The `CartCheckedOut` event first goes to an outbox table in the cart's database, in the same transaction as the checkout, and MassTransit sends it to RabbitMQ only after the save. This way a checked-out cart always has its order request, even when the broker is temporarily down.
 
-## Baza danych
+## Database
 
-PostgreSQL uruchamia się przez Docker Compose.
+PostgreSQL runs with Docker Compose.
 
 ```sh
 docker compose up -d     # start
-docker compose down      # stop, dane zostają
-docker compose down -v   # stop i usunięcie danych
+docker compose down      # stop, data is kept
+docker compose down -v   # stop and delete data
 ```
 
-Migracje:
+Migrations:
 
 ```sh
 dotnet tool restore
-dotnet ef migrations add <Nazwa> --project src/ShoppingCart.Infrastructure --startup-project src/ShoppingCart.Api
+dotnet ef migrations add <Name> --project src/ShoppingCart.Infrastructure --startup-project src/ShoppingCart.Api
 dotnet ef database update --project src/ShoppingCart.Infrastructure --startup-project src/ShoppingCart.Api
 ```
 
-## Testy
+## Tests
 
-Testy jednostkowe domeny i warstwy aplikacji nie potrzebują żadnej infrastruktury. Przypadki użycia (handlery poleceń) są testowane z prostymi atrapami portów (repozytorium, rezerwacje, zdarzenia, jednostka pracy), które zapisują kolejność wywołań. Testy pilnują więc też zasad z sekcji [Kompromisy](#kompromisy-i-jak-je-ograniczono), np. że checkout potwierdza rezerwację i publikuje zdarzenie przed zapisem.
+The domain and application unit tests need no infrastructure. The use cases (command handlers) are tested with simple fakes of the ports (repository, reservations, events, unit of work) that record the order of calls. The tests therefore also guard the rules from the [Trade-offs](#trade-offs-and-how-they-are-mitigated) section, e.g. that checkout confirms the reservation and publishes the event before saving.
 
 ```sh
 dotnet test --project tests/ShoppingCart.Domain.UnitTests
 dotnet test --project tests/ShoppingCart.Application.UnitTests
 ```
 
-Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL tworzy Testcontainers, a serwis produktów zastępuje serwer WireMock, więc ProductService nie musi działać. RabbitMQ też startuje z Testcontainers, a testy odbierają z niego zdarzenia `CartCheckedOut`. Potrzebny jest działający Docker. W devcontainerze go nie ma, dlatego testy uruchamiaj na hoście albo w GitHub Actions.
+The integration tests run the API in memory and send HTTP requests to it through a Refit client. Testcontainers creates the PostgreSQL database, and a WireMock server stands in for the product service, so ProductService doesn't have to run. RabbitMQ also starts with Testcontainers, and the tests receive the `CartCheckedOut` events from it. Docker must be running. The devcontainer has no Docker, so run these tests on the host or in GitHub Actions.
 
 ```sh
 dotnet test --project tests/ShoppingCart.Api.IntegrationTests
 ```
 
-## Blokada produktów: domena koszyka czy domena produktów
+## Product lock: cart domain or product domain
 
-Wymaganie: produkt dodany do koszyka jest zablokowany, żeby nikt inny nie mógł go zarezerwować. Blokada wygasa po 15 minutach braku aktywności, a koszyk jest wtedy usuwany. Blokada oznacza zdjęcie sztuk ze stanu produktu (`Quantity`).
+Requirement: a product added to a cart is locked so that nobody else can reserve it. The lock expires after 15 minutes of inactivity, and the cart is then deleted. Locking means taking pieces out of the product's stock (`Quantity`).
 
-### Opcja A: blokada w domenie produktów (wybrana)
+### Option A: lock in the product domain (chosen)
 
-ProductService przechowuje rezerwacje. Każdy koszyk ma jedną rezerwację z pozycjami „produkt, liczba sztuk”, a zmiana rezerwacji zmienia `Product.Quantity` w tej samej transakcji. Koszyk tylko mówi, ile sztuk ma być zarezerwowanych.
+ProductService stores the reservations. Each cart has one reservation with "product, number of pieces" lines, and changing the reservation changes `Product.Quantity` in the same transaction. The cart only says how many pieces should be reserved.
 
-| Endpoint ProductService | Kiedy wywołuje go koszyk |
+| ProductService endpoint | When the cart calls it |
 |---|---|
-| `PUT /api/v1/reservations/{cartId}/products/{productId}` z `{ "quantity": n }` | dodanie lub usunięcie sztuki; `n` to nowa liczba sztuk w koszyku |
-| `POST /api/v1/reservations/{cartId}/confirm` | zatwierdzenie koszyka; sztuki zostają zdjęte ze stanu na stałe |
-| `DELETE /api/v1/reservations/{cartId}` | wygaśnięcie koszyka; sztuki wracają na stan |
+| `PUT /api/v1/reservations/{cartId}/products/{productId}` with `{ "quantity": n }` | adding or removing a piece; `n` is the new number of pieces in the cart |
+| `POST /api/v1/reservations/{cartId}/confirm` | checkout; the pieces stay out of stock for good |
+| `DELETE /api/v1/reservations/{cartId}` | cart expiry; the pieces go back to stock |
 
-Zalety:
-- **Jedno źródło prawdy o stanie magazynu.** `Quantity` to faktycznie dostępne sztuki, więc każdy klient ProductService (inny kanał sprzedaży, panel administracyjny) widzi blokady i nie sprzeda zablokowanego towaru.
-- **Prosta i pewna współbieżność.** O ostatnią sztukę rywalizuje jeden wiersz produktu z tokenem wersji (`xmin`). Z równoległych rezerwacji wygrywa jedna, a reszta dostaje `Product.OutOfStock`. Stan nigdy nie spada poniżej zera (test `LastPieceReservedByManyAtOnce_GoesToExactlyOne`).
-- **Blokada jest wiedzą o produkcie.** Zmienia dostępność towaru, więc żyje tam, gdzie dostępność jest liczona.
+Pros:
+- **A single source of truth for stock.** `Quantity` is the number of pieces actually available, so every ProductService client (another sales channel, an admin panel) sees the locks and won't sell locked goods.
+- **Simple and reliable concurrency.** Competing for the last piece comes down to a single product row with a version token (`xmin`). Of concurrent reservations, one wins and the rest get `Product.OutOfStock`. Stock never drops below zero (test `LastPieceReservedByManyAtOnce_GoesToExactlyOne`).
+- **The lock is knowledge about the product.** It changes the availability of goods, so it lives where availability is calculated.
 
-Wady:
-- Koszyk zależy od działania ProductService przy każdej zmianie. Nie jest to nowa zależność, bo koszyk i tak pobiera stamtąd nazwę i cenę produktu.
-- ProductService dostaje nową odpowiedzialność (agregat `Reservation`, trzy endpointy).
-- Wygasanie wymaga współpracy dwóch serwisów: koszyk decyduje o wygaśnięciu, a ProductService zwalnia sztuki.
+Cons:
+- The cart depends on ProductService being up for every change. This is not a new dependency, since the cart already gets the product's name and price from there.
+- ProductService gets a new responsibility (the `Reservation` aggregate and three endpoints).
+- Expiry needs two services to cooperate: the cart decides to expire, and ProductService releases the pieces.
 
-### Opcja B: blokada w domenie koszyka
+### Option B: lock in the cart domain
 
-Koszyk sam pilnuje blokad: dostępne sztuki to stan z ProductService pomniejszony o sztuki we wszystkich otwartych koszykach.
+The cart keeps track of the locks itself: the available pieces are the ProductService stock minus the pieces in all open carts.
 
-Zalety:
-- ProductService pozostaje bez zmian.
-- Wygaśnięcie blokady i usunięcie koszyka dzieje się w jednym serwisie i jednej transakcji.
+Pros:
+- ProductService stays unchanged.
+- Expiring the lock and deleting the cart happen in one service and one transaction.
 
-Wady:
-- **Dwie prawdy o stanie.** ProductService pokazuje stan bez blokad, więc inny kanał sprzedaży może sprzedać towar zablokowany w koszyku.
-- **Trudniejsza współbieżność.** Koszyk musi rozstrzygać wyścig o ostatnią sztukę między wszystkimi koszykami we własnej bazie (dodatkowy wiersz lub blokada na produkt) i powielać dane o stanie magazynu.
-- Nie spełnia założenia, że blokada zmniejsza `Quantity`.
+Cons:
+- **Two truths about stock.** ProductService shows stock without the locks, so another sales channel can sell goods locked in a cart.
+- **Harder concurrency.** The cart has to resolve the race for the last piece between all carts in its own database (an extra row or a lock per product) and duplicate stock data.
+- It doesn't meet the assumption that locking decreases `Quantity`.
 
-### Porównanie
+### Comparison
 
-| Kryterium | A: domena produktów | B: domena koszyka |
+| Criterion | A: product domain | B: cart domain |
 |---|---|---|
-| Stan widoczny dla innych kanałów sprzedaży | uwzględnia blokady | nie uwzględnia blokad |
-| Wyścig o ostatnią sztukę | jeden wiersz, jedna transakcja | synchronizacja między koszykami w bazie koszyka |
-| Zmiany w ProductService | agregat i trzy endpointy | brak |
-| Wygasanie | dwa serwisy | jeden serwis |
-| Działanie bez ProductService | brak zmian koszyka | możliwe przy zapamiętanym stanie |
+| Stock seen by other sales channels | includes locks | doesn't include locks |
+| Race for the last piece | one row, one transaction | synchronization between carts in the cart database |
+| Changes in ProductService | aggregate and three endpoints | none |
+| Expiry | two services | one service |
+| Working without ProductService | no cart changes | possible with cached stock |
 
-### Decyzja
+### Decision
 
-Wybrano **opcję A**. Najważniejszy argument to poprawność: tylko przy blokadzie w domenie produktów stan magazynu jest jeden dla wszystkich i nie da się sprzedać zablokowanego towaru. Dodatkowo rozstrzyganie wyścigu o ostatnią sztukę na jednym wierszu produktu jest prostsze i pewniejsze niż synchronizacja wszystkich koszyków. Koszt w postaci nowego API w ProductService jest jednorazowy, a zależność koszyka od ProductService już istniała.
+**Option A** was chosen. The main argument is correctness: only with the lock in the product domain is there a single stock for everyone, so locked goods can't be sold. In addition, resolving the race for the last piece on a single product row is simpler and more reliable than synchronizing all carts. The cost of a new API in ProductService is a one-off, and the cart already depended on ProductService.
 
-### Kompromisy i jak je ograniczono
+### Trade-offs and how they are mitigated
 
-- **Ponowienia nie rezerwują podwójnie.** Komendy koszyka są ponawiane przy konflikcie współbieżności, dlatego rezerwacja **ustawia** liczbę sztuk zamiast ją zwiększać. Powtórzone `PUT` z tym samym `n` niczego nie zmienia, a `DELETE` i `confirm` też można bezpiecznie powtórzyć.
-- **Kolejność operacji.** Koszyk najpierw sprawdza i zmienia swój stan w pamięci, potem rezerwuje w ProductService, a dopiero na końcu zapisuje się w bazie. Nieudana rezerwacja nie zmienia koszyka. Przy zatwierdzeniu `confirm` idzie przed zapisem, żeby zatwierdzony koszyk nigdy nie miał niepotwierdzonej rezerwacji.
-- **Wygasanie przy awarii ProductService.** Wygasający koszyk jest najpierw oznaczany jako `Expired` i nie da się go już zmienić. Jeśli zwolnienie rezerwacji się nie uda, Hangfire ponawia job, a job cykliczny co minutę ponownie kolejkuje takie koszyki.
-- **Ryzyko, które zostaje.** Gdy sam serwis koszyka nie działa, jego rezerwacje czekają na zwolnienie do jego powrotu. Można temu zapobiec, dodając w ProductService własne wygasanie rezerwacji (TTL). Świadomie tego nie zrobiono, bo byłby to drugi mechanizm wygasania i drugi harmonogram jobów.
+- **Retries don't reserve twice.** Cart commands are retried on a concurrency conflict, so a reservation **sets** the number of pieces instead of increasing it. A repeated `PUT` with the same `n` changes nothing, and `DELETE` and `confirm` are also safe to repeat.
+- **Order of operations.** The cart first checks and changes its state in memory, then reserves in ProductService, and only then saves itself to the database. A failed reservation leaves the cart unchanged. At checkout, `confirm` goes before the save, so a checked-out cart never has an unconfirmed reservation.
+- **Expiry when ProductService fails.** An expiring cart is first marked `Expired` and can no longer be changed. If releasing the reservation fails, Hangfire retries the job, and the recurring job re-enqueues such carts every minute.
+- **The remaining risk.** When the cart service itself is down, its reservations wait to be released until it comes back. This could be prevented by adding a reservation expiry (TTL) in ProductService. That was deliberately not done, because it would be a second expiry mechanism and a second job schedule.

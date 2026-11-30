@@ -1,34 +1,34 @@
 # AdvancedProgrammingTechniques
 
-Projekty z laboratoriów z zaawansowanych technik programowania. Każda aplikacja ma własny katalog z konfiguracją i `docker-compose.yml`. Wszystkie projekty są w jednym rozwiązaniu `AdvancedProgrammingTechniques.slnx`, a kod wspólny w katalogu `Shared`.
+Lab projects for the Advanced Programming Techniques course. Each application has its own directory with its configuration and `docker-compose.yml`. All projects are in a single solution, `AdvancedProgrammingTechniques.slnx`, and shared code lives in the `Shared` directory.
 
-## Uruchomienie wszystkich aplikacji w Dockerze
+## Running all applications in Docker
 
 ```sh
-cp ProductService/.env.dist ProductService/.env            # uzupełnij hasła
-cp NotificationSystem/.env.dist NotificationSystem/.env    # uzupełnij hasła
-cp ShoppingCart/.env.dist ShoppingCart/.env                # uzupełnij hasła
-cp OrderService/.env.dist OrderService/.env                # uzupełnij hasła
+cp ProductService/.env.dist ProductService/.env            # fill in the passwords
+cp NotificationSystem/.env.dist NotificationSystem/.env    # fill in the passwords
+cp ShoppingCart/.env.dist ShoppingCart/.env                # fill in the passwords
+cp OrderService/.env.dist OrderService/.env                # fill in the passwords
 docker compose up -d --build
 ```
 
-Usługi są dostępne przez reverse proxy (Caddy, konfiguracja w `.docker/caddy/Caddyfile`) pod adresami `*.localhost`, które przeglądarki i `curl` rozwiązują na `127.0.0.1`. Proxy nasłuchuje na porcie 80.
+The services are available through a reverse proxy (Caddy, configured in `.docker/caddy/Caddyfile`) at `*.localhost` addresses, which browsers and `curl` resolve to `127.0.0.1`. The proxy listens on port 80.
 
 - ProductService: http://products.localhost
 - ShoppingCart: http://cart.localhost
 - OrderService: http://orders.localhost
 - NotificationSystem: http://notifications.localhost
-- Aspire Dashboard (logi, ślady, metryki): http://dashboard.localhost
+- Aspire Dashboard (logs, traces, metrics): http://dashboard.localhost
 - Mailpit: http://mail.localhost
 - ntfy: http://ntfy.localhost
 - RabbitMQ: http://rabbitmq.localhost
 
-Bezpośrednie porty nadal działają, np. ProductService http://localhost:8081, NotificationSystem http://localhost:8082, ShoppingCart http://localhost:8083, OrderService http://localhost:8084 i Aspire Dashboard http://localhost:18888.
+The direct ports still work, e.g. ProductService http://localhost:8081, NotificationSystem http://localhost:8082, ShoppingCart http://localhost:8083, OrderService http://localhost:8084 and Aspire Dashboard http://localhost:18888.
 
-Przy pracy lokalnej dashboard uruchamia się osobno:
+For local development, start the dashboard on its own:
 
 ```sh
 docker compose -f docker-compose.observability.yml up -d
 ```
 
-Swagger i panel Hangfire są dostępne po ustawieniu `APP_ENVIRONMENT=Development` w pliku `deploy.env`.
+Swagger and the Hangfire dashboard are available after setting `APP_ENVIRONMENT=Development` in `deploy.env`.

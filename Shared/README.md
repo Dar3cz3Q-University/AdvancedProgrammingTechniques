@@ -1,7 +1,7 @@
 # Shared
 
-Kod wspólny dla aplikacji z repozytorium.
+Code shared by the applications in this repository.
 
-- `Shared.Domain`: klasy bazowe `Entity` i `ValueObject`, wspólne błędy.
-- `Shared.Application`: rejestracja MediatR z walidacją komend, `IUnitOfWork`.
-- `Shared.Api`: domyślna konfiguracja API i obsługa błędów.
+- `Shared.Domain`: the `Entity` and `ValueObject` base classes and common errors.
+- `Shared.Application`: MediatR registration with command validation, `IUnitOfWork`.
+- `Shared.Api`: the default API configuration and error handling.

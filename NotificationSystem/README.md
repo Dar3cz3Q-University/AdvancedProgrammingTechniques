@@ -1,30 +1,30 @@
 # NotificationSystem
 
-## Uruchomienie
+## Running
 
-W katalogu `NotificationSystem`:
+In the `NotificationSystem` directory:
 
 ```sh
-cp .env.dist .env        # uzupełnij hasła
-docker compose up -d     # na hoście
+cp .env.dist .env        # fill in the passwords
+docker compose up -d     # on the host
 dotnet tool restore
 dotnet ef database update --project src/NotificationSystem.Infrastructure --startup-project src/NotificationSystem.Api
 ```
 
-Workery (osobno dla każdego kanału), w katalogu `src/NotificationSystem.Worker`:
+The workers (one per channel), in the `src/NotificationSystem.Worker` directory:
 
 ```sh
 dotnet run --launch-profile Email
 dotnet run --launch-profile Push
 ```
 
-API, w katalogu `src/NotificationSystem.Api`:
+The API, in the `src/NotificationSystem.Api` directory:
 
 ```sh
 dotnet run
 ```
 
-W VS Code te same aplikacje uruchamiają konfiguracje „NotificationSystem.Api (http)”, „NotificationSystem.Worker (email)” i „NotificationSystem.Worker (push)”.
+In VS Code, the same applications are started by the "NotificationSystem.Api (http)", "NotificationSystem.Worker (email)" and "NotificationSystem.Worker (push)" configurations.
 
 - Swagger: http://localhost:5100/swagger
 - Hangfire: http://localhost:5100/hangfire
