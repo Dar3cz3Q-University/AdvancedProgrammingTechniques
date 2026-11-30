@@ -42,7 +42,7 @@ dotnet ef database update --project src/ShoppingCart.Infrastructure --startup-pr
 
 ## Testy
 
-Testy jednostkowe domeny i warstwy aplikacji nie potrzebują żadnej infrastruktury:
+Testy jednostkowe domeny i warstwy aplikacji nie potrzebują żadnej infrastruktury. Przypadki użycia (handlery poleceń) są testowane z prostymi atrapami portów (repozytorium, rezerwacje, zdarzenia, jednostka pracy), które zapisują kolejność wywołań. Testy pilnują więc też zasad z sekcji [Kompromisy](#kompromisy-i-jak-je-ograniczono), np. że checkout potwierdza rezerwację i publikuje zdarzenie przed zapisem.
 
 ```sh
 dotnet test --project tests/ShoppingCart.Domain.UnitTests
