@@ -1,6 +1,7 @@
 using ErrorOr;
 using MediatR;
 using Shared.Application.Persistence;
+using ShoppingCart.Application.Common.Interfaces.Messaging;
 using ShoppingCart.Application.Common.Interfaces.Persistence;
 using ShoppingCart.Application.Common.Interfaces.Products;
 using ShoppingCart.Domain.Carts;
@@ -12,6 +13,7 @@ namespace ShoppingCart.Application.Carts.Command.CheckOutCart;
 public sealed class CheckOutCartCommandHandler(
     ICartRepository carts,
     IProductReservations reservations,
+    ICartEvents cartEvents,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : IRequestHandler<CheckOutCartCommand, ErrorOr<Cart>>
 {
@@ -34,6 +36,7 @@ public sealed class CheckOutCartCommandHandler(
         // Confirmed before saving: if saving fails, the retried checkout confirms again (harmless) and saves,
         // whereas a cart saved as checked out with an unconfirmed reservation would lose the sold pieces.
         await reservations.ConfirmAsync(cart.Id, cancellationToken);
+        await cartEvents.PublishCheckedOutAsync(cart, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return cart;

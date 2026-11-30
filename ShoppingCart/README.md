@@ -2,7 +2,7 @@
 
 Laboratorium 3: serwis koszyka zakupowego. Produkty pobiera z serwisu produktów (ProductService) przez HTTP.
 
-Dodanie produktu rezerwuje sztukę w ProductService, usunięcie ją zwalnia, a zatwierdzenie koszyka potwierdza rezerwację. Koszyk niezmieniany przez 15 minut wygasa: job Hangfire uruchamiany co minutę zwalnia jego rezerwację i usuwa koszyk.
+Dodanie produktu rezerwuje sztukę w ProductService, usunięcie ją zwalnia, a zatwierdzenie koszyka potwierdza rezerwację i publikuje w RabbitMQ zdarzenie `CartCheckedOut`, czyli żądanie zamówienia dla domeny zamówień. Koszyk niezmieniany przez 15 minut wygasa: job Hangfire uruchamiany co minutę zwalnia jego rezerwację i usuwa koszyk.
 
 Analiza, gdzie umieścić blokadę produktów, jest w sekcji [Blokada produktów](#blokada-produktów-domena-koszyka-czy-domena-produktów).
 
@@ -17,6 +17,10 @@ cp .env.dist .env
 ```
 
 `PRODUCTS_HOST` i `PRODUCTS_PORT` wskazują serwis produktów (ProductService). Domyślnie jest to API ProductService uruchomione w Dockerze na porcie 8081. W `docker compose up` z katalogu głównego koszyk łączy się z nim po nazwie usługi `productservice-api`.
+
+`RABBITMQ_*` wskazują broker RabbitMQ współdzielony z NotificationSystem, więc `RABBITMQ_USER` i `RABBITMQ_PASSWORD` przepisz z `NotificationSystem/.env`. Broker uruchamia się razem z NotificationSystem.
+
+Zdarzenie `CartCheckedOut` trafia najpierw do tabeli outboxa w bazie koszyka, w tej samej transakcji co zatwierdzenie koszyka, a MassTransit wysyła je do RabbitMQ dopiero po zapisie. Dzięki temu zatwierdzony koszyk zawsze ma swoje żądanie zamówienia, także gdy broker chwilowo nie działa.
 
 ## Baza danych
 
@@ -45,7 +49,7 @@ dotnet test --project tests/ShoppingCart.Domain.UnitTests
 dotnet test --project tests/ShoppingCart.Application.UnitTests
 ```
 
-Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL tworzy Testcontainers, a serwis produktów zastępuje serwer WireMock, więc ProductService nie musi działać. Potrzebny jest działający Docker. W devcontainerze go nie ma, dlatego testy uruchamiaj na hoście albo w GitHub Actions.
+Testy integracyjne uruchamiają API w pamięci i wysyłają do niego żądania HTTP przez klienta Refit. Bazę PostgreSQL tworzy Testcontainers, a serwis produktów zastępuje serwer WireMock, więc ProductService nie musi działać. RabbitMQ też startuje z Testcontainers, a testy odbierają z niego zdarzenia `CartCheckedOut`. Potrzebny jest działający Docker. W devcontainerze go nie ma, dlatego testy uruchamiaj na hoście albo w GitHub Actions.
 
 ```sh
 dotnet test --project tests/ShoppingCart.Api.IntegrationTests

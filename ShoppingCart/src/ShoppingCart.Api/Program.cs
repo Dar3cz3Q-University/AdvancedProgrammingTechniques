@@ -14,6 +14,7 @@ builder.AddObservability("shoppingcart-api");
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScheduling(builder.Configuration);
+builder.Services.AddMessaging(builder.Configuration);
 builder.Services.AddMappings();
 builder.Services.AddApiDefaults();
 

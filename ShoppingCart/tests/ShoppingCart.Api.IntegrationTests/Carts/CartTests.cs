@@ -226,6 +226,32 @@ public sealed class CartTests(ApiFactory factory) : ApiTestBase(factory)
     }
 
     [Fact]
+    public async Task CheckOut_PublishesCartCheckedOutWithItemsAndTotal()
+    {
+        var cart = await CreateCartAsync();
+        var keyboard = ProductService.AddProduct(price: 100m);
+        var mouse = ProductService.AddProduct(price: 25.50m);
+        await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(keyboard.Id), UserId);
+        await Carts.AddItemAsync(cart.Id, new AddCartItemRequest(mouse.Id, Quantity: 2), UserId);
+
+        var checkedOut = (await Carts.CheckOutAsync(cart.Id, UserId)).Content!;
+
+        var message = await Factory.CartEvents.WaitForCheckedOutAsync(cart.Id);
+        message.Should().BeEquivalentTo(new
+        {
+            CartId = cart.Id,
+            UserId,
+            Items = new[]
+            {
+                new { ProductId = keyboard.Id, keyboard.Name, UnitPrice = 100m, Quantity = 1, Subtotal = 100m },
+                new { ProductId = mouse.Id, mouse.Name, UnitPrice = 25.50m, Quantity = 2, Subtotal = 51m },
+            },
+            Total = 151m,
+            CheckedOutAt = checkedOut.UpdatedAt,
+        });
+    }
+
+    [Fact]
     public async Task CheckOut_EmptyCart_ReturnsConflict()
     {
         var cart = await CreateCartAsync();

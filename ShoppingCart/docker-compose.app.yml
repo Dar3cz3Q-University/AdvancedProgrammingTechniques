@@ -14,8 +14,15 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       PRODUCTS_HOST: productservice-api
       PRODUCTS_PORT: 8080
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:?}
+      RABBITMQ_USER: ${RABBITMQ_USER:?}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?}
     ports:
       - "127.0.0.1:${API_PORT:?}:8080"
     depends_on:
       shoppingcart-postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy

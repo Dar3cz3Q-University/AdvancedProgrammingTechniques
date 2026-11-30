@@ -1,4 +1,5 @@
 using EntityFramework.Exceptions.Common;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Shared.Application.Exceptions;
 using Shared.Application.Persistence;
@@ -28,6 +29,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         }
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
+    }
 }

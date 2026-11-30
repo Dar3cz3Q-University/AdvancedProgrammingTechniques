@@ -2,6 +2,7 @@ using System.Globalization;
 using EntityFramework.Exceptions.PostgreSQL;
 using Hangfire;
 using Hangfire.PostgreSql;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,9 +10,11 @@ using Npgsql;
 using OpenTelemetry.Trace;
 using Refit;
 using Shared.Application.Persistence;
+using ShoppingCart.Application.Common.Interfaces.Messaging;
 using ShoppingCart.Application.Common.Interfaces.Persistence;
 using ShoppingCart.Application.Common.Interfaces.Products;
 using ShoppingCart.Application.Common.Interfaces.Scheduling;
+using ShoppingCart.Infrastructure.Messaging;
 using ShoppingCart.Infrastructure.Persistence;
 using ShoppingCart.Infrastructure.Persistence.Repositories;
 using ShoppingCart.Infrastructure.Products;
@@ -53,6 +56,31 @@ public static class DependencyInjection
         services.AddHangfireServer();
         services.AddOpenTelemetry().WithTracing(tracing => tracing.AddHangfireInstrumentation());
         services.AddScoped<ICartExpirationQueue, HangfireCartExpirationQueue>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddMessaging(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddMassTransit(bus =>
+        {
+            bus.AddEntityFrameworkOutbox<AppDbContext>(outbox =>
+            {
+                outbox.UsePostgres();
+                outbox.UseBusOutbox();
+            });
+
+            bus.UsingRabbitMq((_, rabbit) => rabbit.Host(
+                GetRequired(configuration, "RABBITMQ_HOST"),
+                ushort.Parse(GetRequired(configuration, "RABBITMQ_PORT"), CultureInfo.InvariantCulture),
+                GetRequired(configuration, "RABBITMQ_VHOST"),
+                host =>
+                {
+                    host.Username(GetRequired(configuration, "RABBITMQ_USER"));
+                    host.Password(GetRequired(configuration, "RABBITMQ_PASSWORD"));
+                }));
+        });
+        services.AddScoped<ICartEvents, CartEvents>();
 
         return services;
     }
