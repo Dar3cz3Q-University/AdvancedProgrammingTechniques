@@ -37,6 +37,19 @@
     <Project Path="ShoppingCart/tests/ShoppingCart.Application.UnitTests/ShoppingCart.Application.UnitTests.csproj" />
     <Project Path="ShoppingCart/tests/ShoppingCart.Domain.UnitTests/ShoppingCart.Domain.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/OrderService/" />
+  <Folder Name="/OrderService/src/">
+    <Project Path="OrderService/src/OrderService.Api/OrderService.Api.csproj" />
+    <Project Path="OrderService/src/OrderService.Application/OrderService.Application.csproj" />
+    <Project Path="OrderService/src/OrderService.Contracts/OrderService.Contracts.csproj" />
+    <Project Path="OrderService/src/OrderService.Domain/OrderService.Domain.csproj" />
+    <Project Path="OrderService/src/OrderService.Infrastructure/OrderService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/OrderService/tests/">
+    <Project Path="OrderService/tests/OrderService.Api.IntegrationTests/OrderService.Api.IntegrationTests.csproj" />
+    <Project Path="OrderService/tests/OrderService.Application.UnitTests/OrderService.Application.UnitTests.csproj" />
+    <Project Path="OrderService/tests/OrderService.Domain.UnitTests/OrderService.Domain.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/Shared/" />
   <Folder Name="/Shared/src/">
     <Project Path="Shared/src/Shared.Api/Shared.Api.csproj" />

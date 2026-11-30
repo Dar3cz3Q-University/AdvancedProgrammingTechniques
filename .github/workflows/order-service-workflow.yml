@@ -1,0 +1,73 @@
+name: Order Service Workflow
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - OrderService/**
+      - ShoppingCart/src/ShoppingCart.Contracts/**
+      - NotificationSystem/src/NotificationSystem.Contracts/**
+      - Shared/**
+      - .editorconfig
+      - .dockerignore
+      - Directory.Build.props
+      - global.json
+      - .github/workflows/order-service-workflow.yml
+      - .github/workflows/docker-build.yml
+  pull_request:
+    branches: [master]
+    paths:
+      - OrderService/**
+      - ShoppingCart/src/ShoppingCart.Contracts/**
+      - NotificationSystem/src/NotificationSystem.Contracts/**
+      - Shared/**
+      - .editorconfig
+      - .dockerignore
+      - Directory.Build.props
+      - global.json
+      - .github/workflows/order-service-workflow.yml
+      - .github/workflows/docker-build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: OrderService
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build API
+        run: dotnet build src/OrderService.Api --configuration Release
+
+      - name: Build Tests
+        run: |
+          dotnet build tests/OrderService.Domain.UnitTests --configuration Release
+          dotnet build tests/OrderService.Application.UnitTests --configuration Release
+          dotnet build tests/OrderService.Api.IntegrationTests --configuration Release
+
+      - name: Unit Tests
+        run: |
+          dotnet test --project tests/OrderService.Domain.UnitTests --configuration Release --no-build
+          dotnet test --project tests/OrderService.Application.UnitTests --configuration Release --no-build
+
+      - name: Integration Tests
+        run: dotnet test --project tests/OrderService.Api.IntegrationTests --configuration Release --no-build
+
+  docker:
+    uses: ./.github/workflows/docker-build.yml
+    with:
+      dockerfiles: >-
+        [
+          "OrderService/src/OrderService.Api/Dockerfile"
+        ]

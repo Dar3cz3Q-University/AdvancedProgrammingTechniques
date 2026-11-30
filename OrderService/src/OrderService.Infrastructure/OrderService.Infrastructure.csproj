@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="EntityFrameworkCore.Exceptions.PostgreSQL" Version="10.0.1" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.12" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Refit.HttpClientFactory" Version="16.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OrderService.Application\OrderService.Application.csproj" />
+    <ProjectReference Include="..\..\..\NotificationSystem\src\NotificationSystem.Contracts\NotificationSystem.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\ShoppingCart\src\ShoppingCart.Contracts\ShoppingCart.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\Shared\src\Shared.Observability\Shared.Observability.csproj" />
+  </ItemGroup>
+
+</Project>

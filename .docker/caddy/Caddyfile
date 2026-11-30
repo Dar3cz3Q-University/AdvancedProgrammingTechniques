@@ -9,6 +9,10 @@ http://cart.localhost {
 	reverse_proxy shoppingcart-api:8080
 }
 
+http://orders.localhost {
+	reverse_proxy orderservice-api:8080
+}
+
 http://notifications.localhost {
 	reverse_proxy notificationsystem-api:8080
 }

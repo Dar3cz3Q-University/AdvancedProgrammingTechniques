@@ -21,3 +21,9 @@ include:
     env_file:
       - ShoppingCart/.env
       - deploy.env
+  - path:
+      - OrderService/docker-compose.yml
+      - OrderService/docker-compose.app.yml
+    env_file:
+      - OrderService/.env
+      - deploy.env
